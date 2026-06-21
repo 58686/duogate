@@ -33,7 +33,7 @@ security:
 chat:
   max_history_turns: 0
   max_history_chars: 0
-  tool_emulation_enabled: true
+  tool_emulation_enabled: false
   tool_emulation_force_model: claude_sonnet_4_5_20250929
 models:
   claude_haiku_4_5_20251001:
