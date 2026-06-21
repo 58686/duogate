@@ -1,0 +1,50 @@
+server:
+  host: 0.0.0.0
+  port: 58812
+  debug: false
+  cors_origins:
+  - '*'
+gitlab:
+  base_url: https://gitlab.com
+  auth_type: cookie
+  auth_value: _gitlab_session=YOUR_SESSION_HERE; _gitlab_session_random=...
+  graphql_endpoint: /api/graphql
+  timeout: 120
+  default_model: claude_haiku_4_5_20251001
+  tls_verify: true
+pool:
+  enabled: true
+  strategy: round_robin
+  cooldown_seconds: 60
+  max_failures: 3
+  retry_count: 3
+  invalid_on_auth_error: true
+  max_concurrent_per_account: 0
+  allow_anonymous: false
+  webui_token: ''
+  health_interval: 600
+rate_limit:
+  enabled: true
+  rpm: 60
+  window_seconds: 60
+security:
+  webui_auth_max_failures: 10
+  webui_auth_lockout_seconds: 300
+chat:
+  max_history_turns: 0
+  max_history_chars: 0
+  tool_emulation_enabled: true
+  tool_emulation_force_model: claude_sonnet_4_5_20250929
+models:
+  claude_haiku_4_5_20251001:
+    provider: anthropic
+    identifier: claude_haiku_4_5_20251001
+  gpt_5_mini:
+    provider: openai
+    identifier: gpt_5_mini
+  gpt_5_5:
+    provider: openai
+    identifier: gpt_5_5
+  claude_opus_4_8:
+    provider: anthropic
+    identifier: claude_opus_4_8

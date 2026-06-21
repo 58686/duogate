@@ -1,0 +1,42 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+venv/
+env/
+*.egg-info/
+
+# Runtime data (contains secrets!)
+accounts.json
+api_keys.json
+request_logs.jsonl
+audit_log.jsonl
+.env
+*.local.yaml
+config.local.yaml
+config.yaml
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Research artifacts (keep in repo for reference)
+# research/ is commited
+
+# Test / debug scripts
+*_test.py
+
+# 工具模拟调试日志(含 prompt 内容，勿提交)
+tool_debug.log
+raw_request.log
+server.err.log
+server.out.log
+
+# Docker 运行数据目录(含明文凭据,勿提交)
+data/

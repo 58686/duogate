@@ -1,0 +1,2420 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DuoGate · 控制台</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234F46E5'/%3E%3Ctext x='16' y='22' font-size='18' font-weight='700' fill='white' text-anchor='middle' font-family='-apple-system,Segoe UI,sans-serif'%3ED%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234F46E5'/%3E%3Ctext x='16' y='22' font-size='18' font-weight='700' fill='white' text-anchor='middle' font-family='sans-serif'%3ED%3C/text%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #F4F5F8;
+    --surface: #FFFFFF;
+    --surface-2: #FAFBFC;
+    --surface-3: #EEF0F4;
+    --border: #E3E6EC;
+    --border-strong: #D2D6DE;
+    --text: #1A1C23;
+    --text-muted: #5C6270;
+    --text-faint: #969BA8;
+    --accent: #6257DD;
+    --accent-hover: #5249C9;
+    --accent-soft: #EDEBFB;
+    --accent-grad: linear-gradient(135deg, #8B83F0, #6257DD);
+    --success: #2F9E6B;
+    --success-soft: #E4F4ED;
+    --warning: #B8860B;
+    --warning-soft: #F5EED9;
+    --danger: #DC4C4C;
+    --danger-soft: #FBE9E9;
+    --info: #3B6FE0;
+    --info-soft: #E8EEFB;
+    --radius: 13px;
+    --radius-sm: 8px;
+    --shadow: 0 1px 2px rgba(45,38,95,.05), 0 2px 8px rgba(45,38,95,.05);
+    --shadow-lg: 0 14px 36px rgba(45,38,95,.13), 0 4px 12px rgba(45,38,95,.07);
+    --serif: "Iowan Old Style", "Palatino Linotype", "URW Palladio L", P052, Palatino, Georgia, serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    --mono: "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  }
+  /* ---- Dark theme ---- */
+  html[data-theme="dark"] {
+    --bg: #15161B;
+    --surface: #1E2027;
+    --surface-2: #23262E;
+    --surface-3: #2B2F38;
+    --border: #2E323B;
+    --border-strong: #3B4049;
+    --text: #E7E9ED;
+    --text-muted: #A2A8B3;
+    --text-faint: #6C727E;
+    --accent: #8B83F0;
+    --accent-hover: #9A93F4;
+    --accent-soft: #2A2740;
+    --success: #4ECB8E;
+    --success-soft: #1C3329;
+    --warning: #E0B341;
+    --warning-soft: #34301C;
+    --danger: #F0726F;
+    --danger-soft: #34211F;
+    --info: #6E9BF0;
+    --info-soft: #1E2740;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 2px 8px rgba(0,0,0,.25);
+    --shadow-lg: 0 14px 36px rgba(0,0,0,.45), 0 4px 12px rgba(0,0,0,.3);
+  }
+  /* 深色模式：修正写死浅色背景的组件(侧栏/顶栏/卡片/登录页) */
+  html[data-theme="dark"] .sidebar { background: linear-gradient(180deg, var(--surface) 0%, var(--surface-2) 100%); }
+  html[data-theme="dark"] .topbar { background: rgba(21,22,27,.82); }
+  html[data-theme="dark"] .stat-card { background: linear-gradient(180deg, var(--surface), var(--surface-2)); }
+  html[data-theme="dark"] .nav-item:hover { background: rgba(139,131,240,.12); }
+  html[data-theme="dark"] .nav-item.active { background: linear-gradient(135deg, rgba(139,131,240,.22), rgba(98,87,221,.14)); color: var(--accent); box-shadow: inset 0 0 0 1px rgba(139,131,240,.22); }
+  html[data-theme="dark"] .login-wrap { background: linear-gradient(135deg, #16171D 0%, #1B1822 55%, #1E1922 100%); }
+  html[data-theme="dark"] .auth-card { background: rgba(30,32,39,.55); border-color: var(--border-strong); }
+  html[data-theme="dark"] .auth-promo { background: linear-gradient(165deg, rgba(42,39,64,.5) 0%, rgba(34,28,40,.42) 100%); border-right-color: var(--border); }
+  html[data-theme="dark"] .auth-promo::before { background: #4A3FA0; opacity: .35; }
+  html[data-theme="dark"] .auth-login { background: rgba(30,32,39,.4); }
+  html[data-theme="dark"] .login-card .input { background: rgba(40,43,52,.9); }
+  html[data-theme="dark"] .promo-feat .ico { background: linear-gradient(135deg, rgba(60,56,82,.9), rgba(40,43,52,.7)); border-color: var(--border); }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: var(--sans);
+    background:
+      radial-gradient(48% 46% at 100% 0%, rgba(139,131,240,.16), transparent 62%),
+      radial-gradient(44% 44% at 0% 100%, rgba(251,196,170,.13), transparent 62%),
+      radial-gradient(40% 50% at 12% 8%, rgba(157,149,242,.10), transparent 70%),
+      var(--bg);
+    background-attachment: fixed;
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  /* 深色模式下用更有质感的紫调渐变，呼应登录页 */
+  html[data-theme="dark"] body {
+    background:
+      radial-gradient(48% 46% at 100% 0%, rgba(139,131,240,.22), transparent 60%),
+      radial-gradient(46% 46% at 0% 100%, rgba(98,87,221,.18), transparent 62%),
+      radial-gradient(42% 52% at 10% 6%, rgba(74,63,160,.20), transparent 70%),
+      var(--bg);
+    background-attachment: fixed;
+  }
+  /* 主内容区半透明，让背景渐变透出来(不再纯色块盖住) */
+  html[data-theme="dark"] .main { background: transparent; }
+  html[data-theme="dark"] .panel,
+  html[data-theme="dark"] .stat-card { background: rgba(30,32,39,.72); backdrop-filter: blur(8px); }
+  /* 表格数字、统计值等宽对齐，避免衬线数字跳动 */
+  .stat-value, .credit-bar + *, .mini-stats b, .acc-card-stats b { font-variant-numeric: tabular-nums; }
+  /* 细腻滚动条 */
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 6px; border: 2px solid var(--bg); }
+  ::-webkit-scrollbar-thumb:hover { background: var(--text-faint); }
+  /* 键盘焦点态(可访问性) */
+  button:focus-visible, .nav-item:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+  input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* ---- Layout ---- */
+  .app { display: flex; min-height: 100vh; }
+  .sidebar {
+    width: 248px; flex-shrink: 0;
+    background: linear-gradient(180deg, #FBFAFE 0%, #F5F4FB 100%);
+    border-right: 1px solid var(--border);
+    display: flex; flex-direction: column;
+    padding: 18px 14px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; padding: 6px 8px 18px; }
+  .brand-dot { width: 28px; height: 28px; border-radius: 9px; background: var(--accent-grad); display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 15px; box-shadow: 0 4px 12px rgba(98,87,221,.4); letter-spacing: -.5px; }
+  .brand-name { font-family: var(--serif); font-size: 17px; font-weight: 600; letter-spacing: -.01em; }
+  .brand-sub { font-size: 11px; color: var(--text-faint); margin-top: 1px; }
+  .nav { display: flex; flex-direction: column; gap: 2px; margin-top: 6px; }
+  .nav-item {
+    display: flex; align-items: center; gap: 11px;
+    padding: 9px 12px; border-radius: var(--radius-sm);
+    color: var(--text-muted); font-weight: 500; font-size: 13.5px;
+    transition: all .12s; text-align: left; width: 100%;
+  }
+  .nav-item:hover { background: rgba(98,87,221,.06); color: var(--text); }
+  .nav-item.active { background: linear-gradient(135deg, rgba(139,131,240,.18), rgba(98,87,221,.10)); color: var(--accent-hover); font-weight: 600; box-shadow: inset 0 0 0 1px rgba(98,87,221,.14); }
+  .nav-item svg { width: 17px; height: 17px; flex-shrink: 0; }
+  .nav-spacer { flex: 1; }
+  .sidebar-footer { font-size: 11px; color: var(--text-faint); padding: 10px 8px 0; border-top: 1px solid var(--border); margin-top: 10px; }
+
+  .main { flex: 1; min-width: 0; overflow-y: auto; }
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 32px; border-bottom: 1px solid var(--border);
+    background: rgba(248,248,252,.78); backdrop-filter: blur(12px) saturate(140%); -webkit-backdrop-filter: blur(12px) saturate(140%);
+    position: sticky; top: 0; z-index: 10;
+  }
+  .topbar h1 { font-family: var(--serif); font-size: 21px; font-weight: 600; letter-spacing: -.01em; }
+  .topbar-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  .topbar-actions { display: flex; align-items: center; gap: 10px; }
+  .status-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-muted); background: var(--surface); border: 1px solid var(--border); padding: 5px 11px; border-radius: 20px; }
+  .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--success); }
+  .status-dot.off { background: var(--text-faint); }
+
+  /* 数据型页面充分利用宽屏：上限放宽，超宽屏(>1900)再留白避免内容过度拉伸 */
+  .content { padding: 26px 32px 60px; max-width: 1680px; }
+  #view-overview .content,
+  #view-accounts .content,
+  #view-usage .content { max-width: 1840px; }
+  /* 对话页：整列居中，消息区与输入框等宽对齐 */
+  #view-chat .content { max-width: 1680px; margin-left: auto; margin-right: auto; }
+
+  /* ---- Cards & stats ---- */
+  .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 26px; }
+  .stat-card { position: relative; background: linear-gradient(180deg, #FFFFFF, #FCFBFE); border: 1px solid var(--border); border-radius: var(--radius); padding: 17px 19px; box-shadow: var(--shadow); transition: box-shadow .18s, transform .18s; overflow: hidden; }
+  .stat-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--accent-grad); opacity: 0; transition: opacity .18s; }
+  .stat-card:hover { box-shadow: var(--shadow-lg); transform: translateY(-2px); }
+  .stat-card:hover::before { opacity: .7; }
+  .stat-label { font-size: 11.5px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .05em; font-weight: 600; }
+  .stat-value { font-family: var(--serif); font-size: 31px; font-weight: 600; margin-top: 6px; letter-spacing: -.02em; }
+  .stat-sub { font-size: 11.5px; color: var(--text-faint); margin-top: 3px; }
+  .stat-card.accent::before { opacity: 1; }
+  .stat-card.accent .stat-value { background: var(--accent-grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; }
+
+  .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); margin-bottom: 20px; }
+  .panel-head { display: flex; align-items: center; justify-content: space-between; padding: 15px 20px; border-bottom: 1px solid var(--border); }
+  .panel-head h2 { font-family: var(--serif); font-size: 16px; font-weight: 600; }
+  .panel-body { padding: 18px 20px; }
+  .panel-actions { display: flex; gap: 8px; }
+
+  /* ---- Buttons ---- */
+  .btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 500; transition: all .12s; border: 1px solid transparent; white-space: nowrap; }
+  .btn svg { width: 14px; height: 14px; }
+  .btn-primary { background: var(--accent-grad); color: #fff; border-color: rgba(255,255,255,.12);
+    box-shadow: 0 6px 16px rgba(98,87,221,.30), inset 0 1px 0 rgba(255,255,255,.22); }
+  .btn-primary:hover { transform: translateY(-1px); filter: brightness(1.04);
+    box-shadow: 0 10px 24px rgba(98,87,221,.40), inset 0 1px 0 rgba(255,255,255,.26); }
+  .btn:active { transform: translateY(.5px); }
+  .iact:active { transform: translateY(.5px); }
+  .btn-ghost { background: var(--surface); border-color: var(--border-strong); color: var(--text); }
+  .btn-ghost:hover { background: var(--surface-3); }
+  .btn-danger { background: var(--surface); border-color: var(--danger); color: var(--danger); }
+  .btn-danger:hover { background: var(--danger-soft); }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+  .btn-icon { padding: 6px; border-radius: var(--radius-sm); }
+  .btn-icon:hover { background: var(--surface-3); }
+
+  /* ---- Icon action buttons (卡片操作，图标+tooltip) ---- */
+  .iact { position: relative; width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); background: var(--surface); color: var(--text-muted); transition: all .12s; }
+  .iact svg { width: 15px; height: 15px; }
+  .iact:hover { background: var(--surface-3); color: var(--text); border-color: var(--text-faint); }
+  .iact.danger:hover { background: var(--danger-soft); color: var(--danger); border-color: var(--danger); }
+  .iact.good { color: var(--success); border-color: var(--success); }
+  .iact.good:hover { background: var(--success-soft); }
+  .iact[data-tip]:hover::after { content: attr(data-tip); position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); background: var(--text); color: #fff; font-size: 11px; line-height: 1; padding: 5px 8px; border-radius: 5px; white-space: nowrap; z-index: 50; pointer-events: none; font-weight: 500; }
+  .iact[data-tip]:hover::before { content: ''; position: absolute; bottom: calc(100% + 1px); left: 50%; transform: translateX(-50%); border: 5px solid transparent; border-top-color: var(--text); z-index: 50; }
+  .iact-group { display: inline-flex; gap: 5px; }
+
+  /* ---- Info key-value grid ---- */
+  .kv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; }
+  .kv-item { background: var(--surface); padding: 11px 14px; }
+  .kv-item .k { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 3px; }
+  .kv-item .v { font-size: 13px; color: var(--text); font-weight: 500; word-break: break-all; }
+  .kv-item .v.mono { font-family: var(--mono); font-size: 12px; }
+
+  /* ---- Endpoint example tabs ---- */
+  .ep-tabs { display: flex; gap: 4px; margin-bottom: 12px; border-bottom: 1px solid var(--border); }
+  .ep-tab { padding: 7px 13px; font-size: 12.5px; font-weight: 500; color: var(--text-muted); border-bottom: 2px solid transparent; margin-bottom: -1px; transition: all .12s; }
+  .ep-tab:hover { color: var(--text); }
+  .ep-tab.active { color: var(--accent-hover); border-bottom-color: var(--accent); font-weight: 600; }
+  .ep-path { display: inline-block; font-family: var(--mono); font-size: 11px; background: var(--accent-soft); color: var(--accent-hover); padding: 2px 8px; border-radius: 4px; margin-bottom: 8px; }
+  .code-block { position: relative; background: var(--surface-3); border-radius: var(--radius-sm); padding: 12px 16px; font-family: var(--mono); font-size: 12px; overflow-x: auto; line-height: 1.7; white-space: pre; }
+  .code-block .cmt { color: var(--text-faint); }
+  .code-block .hl { color: var(--accent); }
+  .copy-btn { position: absolute; top: 8px; right: 8px; padding: 4px 9px; font-size: 11px; border-radius: 5px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text-muted); }
+  .copy-btn:hover { background: var(--surface-2); color: var(--text); }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+
+  /* ---- Table ---- */
+  .table { width: 100%; border-collapse: collapse; }
+  .table th { text-align: left; font-size: 11.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--text-muted); font-weight: 600; padding: 10px 14px; border-bottom: 1px solid var(--border); }
+  .table td { padding: 13px 14px; border-bottom: 1px solid var(--border); font-size: 13px; vertical-align: middle; }
+  .table tr:last-child td { border-bottom: none; }
+  .table tr:hover td { background: var(--surface-2); }
+  .acc-name { font-weight: 600; display: flex; align-items: center; gap: 8px; }
+  .acc-name .id { font-family: var(--mono); font-size: 11px; color: var(--text-faint); font-weight: 400; }
+  .acc-auth { font-family: var(--mono); font-size: 11.5px; color: var(--text-muted); }
+  .acc-note { font-size: 11.5px; color: var(--text-faint); margin-top: 2px; }
+
+  .badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 20px; font-size: 11.5px; font-weight: 600; }
+  .badge-active { background: var(--success-soft); color: var(--success); }
+  .badge-cooldown { background: var(--warning-soft); color: var(--warning); }
+  .badge-disabled { background: var(--surface-3); color: var(--text-faint); }
+  .badge-invalid { background: var(--danger-soft); color: var(--danger); }
+  .badge-depleted { background: var(--warning-soft); color: var(--warning); }
+  .badge-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+  .tag { display: inline-block; padding: 2px 7px; border-radius: 4px; font-size: 11px; font-weight: 600; background: var(--surface-3); color: var(--text-muted); text-transform: uppercase; letter-spacing: .03em; }
+
+  .mini-stats { font-size: 11.5px; color: var(--text-muted); line-height: 1.5; }
+  .mini-stats b { color: var(--text); font-weight: 600; }
+
+  .row-actions { display: flex; gap: 4px; justify-content: flex-end; }
+
+  /* ---- Account cards (替代拥挤的表格) ---- */
+  .acc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 14px; padding: 18px 20px; align-items: stretch; }
+  .acc-card { border: 1px solid var(--border); border-radius: var(--radius); padding: 15px 16px; background: var(--surface); transition: box-shadow .14s, border-color .14s, transform .14s; display: flex; flex-direction: column; gap: 11px; animation: cardIn .25s ease both; }
+  @keyframes cardIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .acc-card:hover { box-shadow: var(--shadow-lg); border-color: var(--border-strong); transform: translateY(-1px); }
+  .acc-card.is-down { opacity: .72; }
+  .acc-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .acc-card .name { font-weight: 600; font-size: 14px; display: flex; align-items: center; gap: 7px; word-break: break-all; }
+  .acc-card .name .id { font-family: var(--mono); font-size: 10.5px; color: var(--text-faint); font-weight: 400; }
+  .acc-meta { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: 11.5px; color: var(--text-muted); }
+  .acc-meta .auth { font-family: var(--mono); font-size: 11px; color: var(--text-muted); background: var(--surface-3); padding: 1px 6px; border-radius: 4px; }
+  .credit-bar { height: 6px; background: var(--surface-3); border-radius: 3px; overflow: hidden; }
+  .credit-bar > span { display: block; height: 100%; border-radius: 3px; transition: width .3s; }
+  /* credits 一行: 进度条占主, 数字紧贴右侧 */
+  .credit-row { display: flex; align-items: center; gap: 10px; }
+  .credit-row .credit-bar { flex: 1; }
+  .credit-num { font-size: 12px; color: var(--text-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .credit-num b { font-size: 13.5px; }
+  .credit-total { color: var(--text-faint); }
+  /* 统计行: 三段清晰分隔 */
+  .acc-statline { display: flex; align-items: center; gap: 12px; font-size: 12px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+  .acc-statline .ok b { color: var(--success); font-weight: 600; }
+  .acc-statline .bad { color: var(--danger); }
+  .acc-statline .muted { color: var(--text-faint); margin-left: auto; }
+  .acc-err { font-size: 11px; color: var(--danger); background: var(--danger-soft); padding: 4px 8px; border-radius: 5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .acc-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 11px; border-top: 1px solid var(--border); margin-top: auto; }
+  .acc-card-foot .iact-group { flex-wrap: wrap; }
+  .acc-card-stats { font-size: 11.5px; color: var(--text-muted); }
+  .acc-card-stats b { color: var(--text); }
+
+  .empty { padding: 40px 20px; text-align: center; color: var(--text-faint); }
+  .empty svg { width: 38px; height: 38px; opacity: .4; margin-bottom: 10px; }
+
+  /* ---- Forms ---- */
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .form-grid .full { grid-column: 1 / -1; }
+  .field label { display: block; font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 5px; }
+  .field label .req { color: var(--danger); }
+  .input, .select, textarea.input {
+    width: 100%; padding: 9px 12px; border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm); background: var(--surface); color: var(--text);
+    transition: border-color .12s, box-shadow .12s; font-size: 13px;
+  }
+  .input:focus, .select:focus, textarea.input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .input-error { border-color: var(--danger) !important; box-shadow: 0 0 0 3px var(--danger-soft) !important; animation: shake .35s; }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+  textarea.input { resize: vertical; min-height: 80px; font-family: var(--mono); font-size: 12px; }
+  .hint { font-size: 11.5px; color: var(--text-faint); margin-top: 4px; }
+
+  /* ---- Modal ---- */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(26,28,35,.35); backdrop-filter: blur(2px); display: flex; align-items: center; justify-content: center; z-index: 100; padding: 20px; }
+  .modal { background: var(--surface); border-radius: 14px; box-shadow: var(--shadow-lg); width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto; }
+  .modal-head { display: flex; align-items: center; justify-content: space-between; padding: 18px 22px; border-bottom: 1px solid var(--border); }
+  .modal-head h3 { font-family: var(--serif); font-size: 17px; font-weight: 600; }
+  .modal-body { padding: 20px 22px; }
+  .modal-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 14px 22px; border-top: 1px solid var(--border); background: var(--surface-2); border-radius: 0 0 14px 14px; }
+
+  /* ---- Chat (现代对话台) ---- */
+  .chat-layout { display: flex; gap: 18px; align-items: stretch; }
+  .chat-wrap { display: flex; flex-direction: column; height: calc(100vh - 132px); flex: 1; min-width: 0; }
+  /* 右侧设置面板：填充宽屏空白，承载系统提示词等 */
+  .chat-side { width: 320px; flex-shrink: 0; height: calc(100vh - 132px); display: flex; flex-direction: column; gap: 14px; overflow-y: auto; }
+  .chat-side .panel { margin: 0; }
+  .chat-side .panel-body { padding: 14px 16px; }
+  .chat-side textarea { width: 100%; min-height: 120px; resize: vertical; border: 1px solid var(--border-strong); border-radius: 10px;
+    background: var(--surface-2); padding: 9px 11px; font-size: 13px; line-height: 1.55; outline: none; }
+  .chat-side textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .chat-toolbar { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+  .model-pill { display: inline-flex; align-items: center; gap: 9px; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 22px; padding: 5px 7px 5px 14px; box-shadow: var(--shadow); }
+  .model-pill .lbl { font-size: 11px; color: var(--text-faint); font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
+  .model-pill select { border: none; background: transparent; font-size: 13px; font-weight: 600; color: var(--text); padding: 3px 4px; outline: none; cursor: pointer; max-width: 230px; }
+  .pill-icon-btn { width: 30px; height: 30px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+    color: var(--text-muted); border: 1px solid var(--border); background: var(--surface); box-shadow: var(--shadow); transition: .12s; font-size: 13px; }
+  .pill-icon-btn:hover { background: var(--surface-3); color: var(--text); }
+  .switch-pill { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; color: var(--text-muted); cursor: pointer;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 22px; padding: 7px 13px; box-shadow: var(--shadow); }
+  .switch-pill input { accent-color: var(--accent); }
+  /* iOS 风格开关 */
+  .switch-row { display: flex; align-items: center; gap: 11px; font-weight: 500; cursor: pointer; }
+  .switch { position: relative; display: inline-block; width: 42px; height: 24px; flex-shrink: 0; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .switch .slider { position: absolute; inset: 0; background: var(--border-strong); border-radius: 24px; transition: .2s; }
+  .switch .slider::before { content: ''; position: absolute; height: 18px; width: 18px; left: 3px; bottom: 3px;
+    background: #fff; border-radius: 50%; transition: .2s; box-shadow: 0 1px 3px rgba(0,0,0,.3); }
+  .switch input:checked + .slider { background: var(--accent); }
+  .switch input:checked + .slider::before { transform: translateX(18px); }
+  .switch input:focus-visible + .slider { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .chat-stream { flex: 1; overflow-y: auto; border-radius: 18px; border: 1px solid var(--border);
+    background: linear-gradient(180deg, var(--surface), var(--surface-2)); box-shadow: var(--shadow); }
+  .chat-inner { padding: 26px 26px; display: flex; flex-direction: column; gap: 24px; max-width: 860px; margin: 0 auto; width: 100%; }
+
+  .msg { display: flex; gap: 13px; animation: msgIn .25s ease both; }
+  @keyframes msgIn { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: none; } }
+  .msg-ai { align-items: flex-start; }
+  .msg-avatar { width: 30px; height: 30px; border-radius: 9px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 700; color: #fff; background: var(--accent-grad); box-shadow: 0 3px 10px rgba(98,87,221,.32); letter-spacing: -.5px; }
+  .msg-body { flex: 1; min-width: 0; padding-top: 4px; }
+  .msg-content { font-size: 14.5px; line-height: 1.72; word-wrap: break-word; color: var(--text); }
+  .msg-content code { font-family: var(--mono); font-size: 12.5px; background: var(--surface-3); padding: 1.5px 5px; border-radius: 5px; }
+  /* Markdown 渲染 */
+  .msg-content p { margin: 0 0 10px; }
+  .msg-content > :last-child { margin-bottom: 0; }
+  .msg-content .md-h { font-family: var(--serif); font-weight: 600; line-height: 1.3; margin: 16px 0 8px; }
+  .msg-content h1.md-h { font-size: 19px; } .msg-content h2.md-h { font-size: 16.5px; } .msg-content h3.md-h { font-size: 15px; }
+  .msg-content h4.md-h, .msg-content h5.md-h, .msg-content h6.md-h { font-size: 14px; }
+  .msg-content .md-ul, .msg-content .md-ol { margin: 6px 0 11px; padding-left: 22px; }
+  .msg-content li { margin: 3px 0; }
+  .msg-content .md-q { border-left: 3px solid var(--accent); background: var(--accent-soft); border-radius: 0 8px 8px 0; padding: 6px 14px; margin: 9px 0; color: var(--text-muted); }
+  .msg-content .md-hr { border: none; border-top: 1px solid var(--border); margin: 15px 0; }
+  .msg-content a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+  .msg-content strong { font-weight: 600; }
+  .msg-content .md-pre { background: #272336; color: #E9E6F5; border-radius: 11px; padding: 13px 15px; margin: 11px 0; overflow-x: auto; font-family: var(--mono); font-size: 12.5px; line-height: 1.6; }
+  .msg-content .md-pre code { background: none; color: inherit; padding: 0; font-size: inherit; border-radius: 0; }
+  .msg-error { color: var(--danger); }
+  .msg-user { justify-content: flex-end; }
+  .msg-bubble { max-width: 78%; background: var(--accent-grad); color: #fff; padding: 10px 15px; border-radius: 16px 16px 5px 16px;
+    font-size: 14.5px; line-height: 1.6; white-space: pre-wrap; word-wrap: break-word; box-shadow: 0 5px 16px rgba(98,87,221,.26); }
+  .msg-cursor { display: inline-block; width: 7px; height: 16px; background: var(--accent); vertical-align: text-bottom;
+    animation: blink 1s steps(2) infinite; border-radius: 2px; margin-left: 1px; }
+  @keyframes blink { 50% { opacity: 0; } }
+  /* 消息元信息 + 操作(复制/重新生成) */
+  .msg-meta { font-size: 11px; color: var(--text-faint); margin-top: 7px; font-variant-numeric: tabular-nums; }
+  .msg-actions { display: flex; gap: 6px; margin-top: 8px; opacity: 0; transition: opacity .15s; }
+  .msg-ai:hover .msg-actions, .msg-actions.show { opacity: 1; }
+  .msg-act-btn { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: var(--text-muted);
+    border: 1px solid var(--border); border-radius: 6px; padding: 3px 9px; background: var(--surface); transition: all .12s; }
+  .msg-act-btn:hover { background: var(--surface-3); color: var(--text); border-color: var(--border-strong); }
+  .msg-act-btn svg { width: 12px; height: 12px; }
+  .send-btn.stopping { background: var(--danger); }
+  .ctx-chip { font-size: 12px; color: var(--text-muted); background: var(--surface); border: 1px solid var(--border);
+    border-radius: 22px; padding: 7px 13px; box-shadow: var(--shadow); display: inline-flex; align-items: center; gap: 6px; }
+  .ctx-chip b { color: var(--text); font-variant-numeric: tabular-nums; }
+  .ctx-chip .ctx-clear { cursor: pointer; color: var(--text-faint); }
+  .ctx-chip .ctx-clear:hover { color: var(--danger); }
+
+  .chat-empty { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; color: var(--text-faint); padding: 40px 20px; }
+  .chat-empty .ico { width: 60px; height: 60px; border-radius: 18px; background: var(--accent-grad); display: flex; align-items: center; justify-content: center; color: #fff; margin-bottom: 18px; box-shadow: 0 12px 28px rgba(98,87,221,.32); }
+  .chat-empty .ico svg { width: 28px; height: 28px; }
+  .chat-empty h3 { font-family: var(--serif); font-size: 20px; color: var(--text); font-weight: 600; margin-bottom: 6px; }
+  .chat-empty p { font-size: 13px; max-width: 380px; margin: 0 auto 22px; line-height: 1.65; }
+  .chat-suggest { display: flex; flex-wrap: wrap; gap: 9px; justify-content: center; max-width: 480px; }
+  .chat-suggest button { font-size: 12.5px; color: var(--text-muted); background: var(--surface); border: 1px solid var(--border);
+    border-radius: 11px; padding: 9px 14px; transition: .14s; }
+  .chat-suggest button:hover { border-color: var(--accent); color: var(--accent-hover); background: var(--accent-soft); transform: translateY(-1px); box-shadow: var(--shadow); }
+
+  .chat-composer { width: 100%; max-width: 860px; margin: 14px auto 0; }
+  .chat-input { background: var(--surface); border: 1px solid var(--border-strong); border-radius: 18px;
+    box-shadow: 0 6px 20px rgba(45,38,95,.07); display: flex; align-items: flex-end; padding: 10px 10px 10px 16px; gap: 10px;
+    transition: border-color .15s, box-shadow .15s; }
+  .chat-input:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft), 0 10px 26px rgba(98,87,221,.13); }
+  .chat-input textarea { flex: 1; border: none; resize: none; outline: none; background: transparent; font-size: 14.5px; line-height: 1.55; max-height: 160px; min-height: 24px; padding: 6px 0; }
+  .send-btn { background: var(--accent-grad); color: #fff; border-radius: 12px; width: 38px; height: 38px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; transition: transform .12s, filter .12s, box-shadow .12s; box-shadow: 0 4px 12px rgba(98,87,221,.3); }
+  .send-btn:hover { transform: translateY(-1px); filter: brightness(1.05); }
+  .send-btn:disabled { background: var(--text-faint); box-shadow: none; cursor: not-allowed; transform: none; }
+  .send-btn svg { width: 18px; height: 18px; }
+  .composer-hint { text-align: center; font-size: 11px; color: var(--text-faint); margin-top: 9px; }
+
+  /* ---- Toast ---- */
+  .toast-wrap { position: fixed; bottom: 24px; right: 24px; z-index: 200; display: flex; flex-direction: column; gap: 8px; }
+  .toast { background: var(--surface); border: 1px solid var(--border-strong); border-left: 3px solid var(--accent); border-radius: var(--radius-sm); padding: 11px 16px; box-shadow: var(--shadow-lg); font-size: 13px; min-width: 240px; max-width: 360px; animation: slideIn .2s ease; }
+  .toast.success { border-left-color: var(--success); }
+  .toast.error { border-left-color: var(--danger); }
+  .toast.warn { border-left-color: var(--warning); }
+  @keyframes slideIn { from { transform: translateX(20px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+  /* ---- Login (玻璃卡片 + 柔光网格背景) ---- */
+  .login-wrap { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 32px;
+    position: relative; overflow: hidden;
+    background:
+      radial-gradient(38% 48% at 14% 16%, rgba(157,149,242,.34), transparent 72%),
+      radial-gradient(42% 52% at 86% 10%, rgba(129,174,232,.22), transparent 72%),
+      radial-gradient(48% 58% at 84% 90%, rgba(251,196,170,.30), transparent 72%),
+      radial-gradient(40% 50% at 16% 92%, rgba(150,221,200,.22), transparent 72%),
+      linear-gradient(135deg, #F7F6FC 0%, #F4EFF6 50%, #FBF3EF 100%); }
+  /* 细噪点，消除渐变色带 */
+  .login-wrap::after { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .035; z-index: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+
+  .auth-card { position: relative; z-index: 1; display: flex; width: 100%; max-width: 1040px; min-height: 580px;
+    background: rgba(255,255,255,.5); backdrop-filter: blur(22px) saturate(140%); -webkit-backdrop-filter: blur(22px) saturate(140%);
+    border: 1px solid rgba(255,255,255,.75); border-radius: 24px; overflow: hidden;
+    box-shadow: 0 30px 80px rgba(72,60,135,.20), 0 6px 18px rgba(72,60,135,.08); animation: cardIn .4s ease both; }
+
+  /* 左：宣传区 */
+  .auth-promo { flex: 1.12; position: relative; display: flex; flex-direction: column; justify-content: center; overflow: hidden;
+    padding: 56px 52px; border-right: 1px solid rgba(255,255,255,.55);
+    background: linear-gradient(165deg, rgba(232,229,250,.55) 0%, rgba(250,234,237,.4) 55%, rgba(252,241,234,.5) 100%); }
+  .auth-promo::before { content: ''; position: absolute; width: 320px; height: 320px; border-radius: 50%; filter: blur(70px);
+    background: #CFC8F6; opacity: .5; top: -110px; left: -70px; }
+  .promo-inner { position: relative; z-index: 1; }
+  .promo-eyebrow { font-size: 11px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--accent);
+    opacity: .85; margin-bottom: 16px; }
+  .promo-logo { width: 52px; height: 52px; border-radius: 15px; background: linear-gradient(135deg, #9D95F2, #6257DD);
+    display: inline-flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 25px;
+    letter-spacing: -1px; box-shadow: 0 10px 24px rgba(108,99,224,.4); margin-bottom: 20px; }
+  .promo-inner h1 { font-family: var(--serif); font-size: 32px; font-weight: 600; letter-spacing: -.02em; line-height: 1.18; }
+  .promo-tagline { font-size: 14px; color: var(--text-muted); margin-top: 12px; line-height: 1.65; max-width: 400px; }
+  .promo-features { margin-top: 26px; }
+  .promo-feat { display: flex; gap: 14px; align-items: flex-start; padding: 14px 0;
+    border-top: 1px solid rgba(96,80,165,.09); }
+  .promo-feat:first-child { border-top: none; }
+  .promo-feat .ico { width: 38px; height: 38px; border-radius: 11px; flex-shrink: 0; color: var(--accent);
+    background: linear-gradient(135deg, rgba(255,255,255,.95), rgba(247,245,255,.7)); border: 1px solid rgba(255,255,255,.9);
+    display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 10px rgba(90,75,170,.10); }
+  .promo-feat .ico svg { width: 19px; height: 19px; }
+  .promo-feat .ft { font-weight: 600; font-size: 14px; }
+  .promo-feat .fd { font-size: 12.5px; color: var(--text-muted); margin-top: 2px; line-height: 1.45; }
+
+  /* 右：登录区 */
+  .auth-login { width: 420px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+    padding: 52px 48px; background: rgba(255,255,255,.45); }
+  .login-card { width: 100%; max-width: 304px; text-align: center; }
+  .login-logo { width: 54px; height: 54px; border-radius: 16px; background: linear-gradient(135deg, #9D95F2, #6257DD);
+    display: inline-flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 26px;
+    margin-bottom: 18px; box-shadow: 0 8px 20px rgba(108,99,224,.36); letter-spacing: -1px; }
+  .login-card h1 { font-family: var(--serif); font-size: 23px; font-weight: 600; margin-bottom: 6px; letter-spacing: -.01em; }
+  .login-card > p { font-size: 13px; color: var(--text-muted); margin-bottom: 26px; }
+  .login-card .input { margin-bottom: 14px; text-align: center; padding: 12px 14px; background: rgba(255,255,255,.85); }
+  /* 高级感渐变 CTA */
+  .btn-login { width: 100%; justify-content: center; padding: 12px; border-radius: 10px; font-weight: 600; color: #fff;
+    background: linear-gradient(135deg, #8B83F0, #6257DD); border: 1px solid rgba(255,255,255,.15);
+    box-shadow: 0 10px 22px rgba(108,99,224,.34), inset 0 1px 0 rgba(255,255,255,.28);
+    transition: transform .15s ease, box-shadow .15s ease, filter .15s ease; }
+  .btn-login:hover { transform: translateY(-1px); box-shadow: 0 14px 28px rgba(108,99,224,.42), inset 0 1px 0 rgba(255,255,255,.3); filter: brightness(1.03); }
+  .btn-login:active { transform: translateY(0); box-shadow: 0 6px 14px rgba(108,99,224,.3); }
+  .login-foot { margin-top: 22px; font-size: 11px; color: var(--text-faint); display: flex; align-items: center;
+    justify-content: center; gap: 7px; }
+  .login-foot .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--success); box-shadow: 0 0 0 3px var(--success-soft); }
+
+  @media (max-width: 820px) {
+    .login-wrap { padding: 18px; }
+    .auth-card { flex-direction: column; min-height: 0; max-width: 420px; }
+    .auth-promo { display: none; }
+    .auth-login { width: auto; padding: 44px 36px; background: rgba(255,255,255,.6); }
+  }
+
+  .hidden { display: none !important; }
+  .spinner { width: 14px; height: 14px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .7s linear infinite; display: inline-block; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-row { padding: 30px; text-align: center; color: var(--text-faint); }
+
+  /* ---- Overview ---- */
+  .ov-row { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; margin-top: 16px; }
+  .ov-row .panel { margin: 0; }
+  .ov-alert { display: flex; align-items: center; gap: 10px; padding: 11px 14px; border-radius: var(--radius-sm);
+    margin-bottom: 10px; font-size: 13px; border: 1px solid transparent; }
+  .ov-alert.warn { background: var(--warning-soft); color: var(--warning); border-color: var(--warning); }
+  .ov-alert.error { background: var(--danger-soft); color: var(--danger); border-color: var(--danger); }
+  .ov-alert .ico { flex: 0 0 auto; font-size: 15px; }
+  .ov-alert-ok { padding: 11px 14px; border-radius: var(--radius-sm); margin-bottom: 10px; font-size: 13px;
+    background: var(--success-soft); color: var(--success); border: 1px solid var(--success); }
+  /* ---- Chart (inline SVG bars) ---- */
+  .chart { width: 100%; max-height: 220px; display: block; }
+  .chart .bar-ok { fill: var(--success); }
+  .chart .bar-fail { fill: var(--danger); }
+  .chart .grid-line { stroke: var(--border); stroke-width: 1; }
+  .chart .axis-label { fill: var(--text-faint); font-size: 10px; }
+  .chart-legend { display: flex; gap: 16px; font-size: 11px; color: var(--text-muted); margin-top: 6px; }
+  .chart-legend i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
+  .ov-model-row { display: flex; align-items: center; gap: 8px; padding: 7px 0; font-size: 12px; }
+  .ov-model-row .mname { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ov-model-row .mbar { flex: 0 0 90px; height: 6px; background: var(--surface-3); border-radius: 4px; overflow: hidden; }
+  .ov-model-row .mbar > span { display: block; height: 100%; background: var(--accent); }
+
+  @media (max-width: 900px) {
+    .sidebar { width: 64px; } .brand-name, .brand-sub, .nav-item span, .sidebar-footer { display: none; }
+    .stats-grid { grid-template-columns: 1fr 1fr; } .form-grid { grid-template-columns: 1fr; }
+    .content { padding: 18px; } .topbar { padding: 14px 18px; }
+    .ov-row { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 1180px) {
+    .chat-side { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Login View -->
+<div id="loginView" class="login-wrap">
+  <div class="auth-card">
+    <!-- 左：宣传区 -->
+    <div class="auth-promo">
+      <div class="promo-inner">
+        <div class="promo-eyebrow">AI API 网关</div>
+        <div class="promo-logo">D</div>
+        <h1>DuoGate</h1>
+        <p class="promo-tagline">把 GitLab Duo 变成标准 AI API 网关 —— 一处接入，所有兼容 OpenAI / Anthropic 的客户端开箱即用。</p>
+        <div class="promo-features">
+          <div class="promo-feat">
+            <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg></span>
+            <div><div class="ft">三格式兼容</div><div class="fd">OpenAI Chat · Anthropic Messages · OpenAI Responses 即插即用</div></div>
+          </div>
+          <div class="promo-feat">
+            <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+            <div><div class="ft">多账号池</div><div class="fd">轮询 / 随机 / 最少使用调度，失败自动冷却切换</div></div>
+          </div>
+          <div class="promo-feat">
+            <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3"/></svg></span>
+            <div><div class="ft">密钥治理</div><div class="fd"><code>sk-</code> 密钥 · 配额与有效期管控 · 限流防刷</div></div>
+          </div>
+          <div class="promo-feat">
+            <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span>
+            <div><div class="ft">纯 HTTP / WS</div><div class="fd">无需浏览器，轻量易部署，推荐 PAT 免维护接入</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- 右：登录区 -->
+    <div class="auth-login">
+      <div class="login-card">
+        <div class="login-logo">D</div>
+        <h1>欢迎回来</h1>
+        <p>请输入访问令牌登录控制台</p>
+        <input type="password" id="loginToken" class="input" placeholder="WebUI Token" autofocus
+               oninput="this.classList.remove('input-error')">
+        <button class="btn-login" onclick="doLogin()">登 录</button>
+        <div class="login-foot"><span class="dot"></span>本地运行 · 数据不出本机</div>
+        <div class="hint" style="margin-top:14px;text-align:left;line-height:1.7;">
+          <b>首次登录，令牌在哪？</b><br>
+          · 本地运行(<code>python server.py</code>)：直接看终端输出的「登录令牌」边框<br>
+          · Docker 部署：运行 <code>docker compose logs duogate | grep 令牌</code><br>
+          · 想用固定密码：在 <code>.env</code> 设 <code>WEBUI_TOKEN</code>，或 config.yaml 的 <code>pool.webui_token</code>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Main App -->
+<div id="appView" class="app hidden">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-dot">D</div>
+      <div>
+        <div class="brand-name">DuoGate</div>
+        <div class="brand-sub">AI Gateway Console</div>
+      </div>
+    </div>
+    <nav class="nav">
+      <button class="nav-item active" data-view="overview" onclick="switchView('overview')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+        <span>总览</span>
+      </button>
+      <button class="nav-item" data-view="accounts" onclick="switchView('accounts')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span>账号池</span>
+      </button>
+      <button class="nav-item" data-view="chat" onclick="switchView('chat')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <span>在线对话</span>
+      </button>
+      <button class="nav-item" data-view="settings" onclick="switchView('settings')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>设置</span>
+      </button>
+      <button class="nav-item" data-view="usage" onclick="switchView('usage')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        <span>用量</span>
+      </button>
+      <button class="nav-item" data-view="apikeys" onclick="switchView('apikeys')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+        <span>API 密钥</span>
+      </button>
+    </nav>
+    <div class="nav-spacer"></div>
+    <button class="nav-item" id="themeToggle" onclick="toggleTheme()">
+      <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      <span id="themeLabel">深色模式</span>
+    </button>
+    <button class="nav-item" onclick="logout()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      <span>退出登录</span>
+    </button>
+    <div class="sidebar-footer">v2.0 · OpenAI / Anthropic 兼容</div>
+  </aside>
+
+  <main class="main">
+    <!-- Overview View -->
+    <section id="view-overview">
+      <div class="topbar">
+        <div>
+          <h1>总览</h1>
+          <div class="topbar-sub">账号池健康、用量趋势与额度预警，一屏掌握</div>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-ghost btn-sm" onclick="loadOverview()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+            刷新
+          </button>
+        </div>
+      </div>
+      <div class="content">
+        <div id="ovAlerts"></div>
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-label">可用 / 总账号</div><div class="stat-value" id="ovActive">—</div><div class="stat-sub" id="ovActiveSub">—</div></div>
+          <div class="stat-card accent"><div class="stat-label">总剩余额度</div><div class="stat-value" id="ovCredits">—</div><div class="stat-sub" id="ovCreditsSub">credits</div></div>
+          <div class="stat-card"><div class="stat-label">今日请求</div><div class="stat-value" id="ovToday">—</div><div class="stat-sub" id="ovTodaySub">—</div></div>
+          <div class="stat-card"><div class="stat-label">近 7 天成功率</div><div class="stat-value" id="ovRate">—</div><div class="stat-sub" id="ovRateSub">—</div></div>
+        </div>
+        <div class="ov-row">
+          <div class="panel ov-chart-panel">
+            <div class="panel-head"><h2>近 7 天请求量</h2><span class="hint" id="ovChartHint"></span></div>
+            <div class="panel-body" id="ovChart" style="min-height:180px;"></div>
+          </div>
+          <div class="panel ov-side-panel">
+            <div class="panel-head"><h2>热门模型</h2></div>
+            <div class="panel-body" id="ovModels"></div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>最近请求</h2></div>
+          <div class="panel-body" id="ovRecent" style="padding:0;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Accounts View -->
+    <section id="view-accounts" class="hidden">
+      <div class="topbar">
+        <div>
+          <h1>账号池</h1>
+          <div class="topbar-sub">管理多个 GitLab 账号，自动轮询调度与故障切换</div>
+        </div>
+        <div class="topbar-actions">
+          <span class="status-pill"><span class="status-dot" id="poolStatusDot"></span><span id="poolStatusText">就绪</span></span>
+          <button class="btn btn-primary" onclick="openAddModal()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            手动添加
+          </button>
+        </div>
+      </div>
+      <div class="content">
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-label">可用 / 总数</div><div class="stat-value"><span id="stActiveNum">0</span><span style="font-size:18px;color:var(--text-faint);"> / <span id="stTotal">0</span></span></div><div class="stat-sub" id="stStatusBreak">—</div></div>
+          <div class="stat-card accent"><div class="stat-label">剩余额度 credits</div><div class="stat-value" id="stCredits">—</div><div class="stat-sub" id="stCreditsSub">点「查询余额」获取</div></div>
+          <div class="stat-card"><div class="stat-label">成功率</div><div class="stat-value" id="stRate">0%</div><div class="stat-sub" id="stSuccFail">成功 0 · 失败 0</div></div>
+          <div class="stat-card"><div class="stat-label">总请求数</div><div class="stat-value" id="stReq">0</div><div class="stat-sub" id="stReqSub">进行中 0 · 轮询</div></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2>账号列表</h2>
+            <div class="panel-actions">
+              <button class="btn btn-ghost btn-sm" onclick="openExportAccounts()" title="导出账号配置">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                导出
+              </button>
+              <button class="btn btn-ghost btn-sm" onclick="openImportAccounts()" title="从 JSON 批量导入账号">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                导入
+              </button>
+              <button class="btn btn-ghost btn-sm" onclick="loadCredits()" title="查询各账号 Duo 试用 credits 余额">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+                查询余额
+              </button>
+              <button class="btn btn-ghost btn-sm" onclick="refreshAccounts()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+                刷新
+              </button>
+            </div>
+          </div>
+          <div id="accountsTable" class="panel-body" style="padding:0;">
+            <div class="loading-row"><span class="spinner"></span> 加载中…</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Chat View -->
+    <section id="view-chat" class="hidden">
+      <div class="topbar">
+        <div>
+          <h1>在线对话</h1>
+          <div class="topbar-sub">通过账号池发起流式对话，验证端到端可用性</div>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-ghost btn-sm" onclick="clearChat()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+            清空
+          </button>
+        </div>
+      </div>
+      <div class="content">
+       <div class="chat-layout">
+        <div class="chat-wrap">
+          <div class="chat-toolbar">
+            <div class="model-pill">
+              <span class="lbl">模型</span>
+              <select id="chatModel"></select>
+              <button id="refreshModelsBtn" class="pill-icon-btn" title="从 GitLab 拉取真实模型" onclick="loadModels(true)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+              </button>
+            </div>
+            <label class="switch-pill"><input type="checkbox" id="chatStream" checked> 流式输出</label>
+            <span class="ctx-chip" id="ctxChip" title="多轮上下文：每次发送会带上历史对话">
+              上下文 <b id="ctxRounds">0</b> 轮
+              <span class="ctx-clear" onclick="clearChat()" title="清空上下文，开始新对话">✕</span>
+            </span>
+          </div>
+          <div id="chatMessages" class="chat-stream">
+            <div class="chat-empty">
+              <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a9 9 0 0 0-9 9c0 1.6.42 3.1 1.15 4.4L3 21l4.8-1.1A9 9 0 1 0 12 3z"/></svg></div>
+              <h3>开始一段对话</h3>
+              <p>消息将通过账号池自动挑选可用账号发送，验证端到端链路。试试下面的例子：</p>
+              <div class="chat-suggest">
+                <button onclick="useSuggest(this)">用一句话解释什么是 RESTful API</button>
+                <button onclick="useSuggest(this)">写一个 Python 快速排序</button>
+                <button onclick="useSuggest(this)">把这段话润色得更专业</button>
+              </div>
+            </div>
+          </div>
+          <div class="chat-composer">
+            <div class="chat-input">
+              <textarea id="chatInput" placeholder="发送消息…  (Enter 发送，Shift+Enter 换行)" rows="1"></textarea>
+              <button class="send-btn" id="sendBtn" onclick="onSendBtn()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+              </button>
+            </div>
+            <div class="composer-hint">DuoGate 经 GitLab Duo 转发 · 内容仅用于本地验证</div>
+          </div>
+        </div>
+        <aside class="chat-side">
+          <div class="panel">
+            <div class="panel-head"><h2>系统提示词</h2></div>
+            <div class="panel-body">
+              <textarea id="chatSystem" placeholder="可选。设定 AI 的角色/风格，例如：你是一个简洁的中文助手，回答尽量短。&#10;&#10;每次发送都会带上它，对整段对话生效。"></textarea>
+              <div class="hint" style="margin-top:8px;">GitLab Duo 会把它作为系统指令前置到对话。修改后对后续消息生效，无需重发历史。</div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h2>说明</h2></div>
+            <div class="panel-body" style="font-size:12px;color:var(--text-muted);line-height:1.7;">
+              <div>· 多轮上下文已开启，每次发送携带完整历史。</div>
+              <div>· 点工具栏「上下文 N 轮 ✕」可清空，开始新对话。</div>
+              <div>· 生成中发送键变红，可随时停止。</div>
+              <div style="margin-top:8px;color:var(--text-faint);">注：温度 / max_tokens 等采样参数 GitLab Duo 不支持，故此处未提供。</div>
+            </div>
+          </div>
+        </aside>
+       </div>
+      </div>
+    </section>
+
+    <!-- Settings View -->
+    <section id="view-settings" class="hidden">
+      <div class="topbar">
+        <div>
+          <h1>设置</h1>
+          <div class="topbar-sub">调度策略、冷却与重试参数</div>
+        </div>
+      </div>
+      <div class="content">
+        <div class="panel">
+          <div class="panel-head"><h2>调度配置</h2></div>
+          <div class="panel-body">
+            <div class="form-grid">
+              <div class="field">
+                <label>调度策略</label>
+                <select id="cfgStrategy" class="select">
+                  <option value="round_robin">轮询 (round_robin)</option>
+                  <option value="random">随机 (random)</option>
+                  <option value="least_used">最少使用 (least_used)</option>
+                </select>
+                <div class="hint">账号池选取下一个可用账号的方式</div>
+              </div>
+              <div class="field">
+                <label>冷却秒数</label>
+                <input id="cfgCooldown" type="number" min="5" class="input" value="60">
+                <div class="hint">账号失败后进入冷却的时间</div>
+              </div>
+              <div class="field">
+                <label>最大连续失败次数</label>
+                <input id="cfgMaxFail" type="number" min="1" class="input" value="3">
+                <div class="hint">达到此次数后账号进入冷却</div>
+              </div>
+              <div class="field">
+                <label>单请求重试次数</label>
+                <input id="cfgRetry" type="number" min="1" class="input" value="3">
+                <div class="hint">发送失败时最多切换多少个账号</div>
+              </div>
+              <div class="field full">
+                <label>认证错误处理</label>
+                <label style="display:flex;align-items:center;gap:8px;font-weight:400;">
+                  <input type="checkbox" id="cfgInvalidAuth"> 遇到 401/403 时直接标记账号为 invalid（而非仅冷却）
+                </label>
+              </div>
+            </div>
+            <div style="margin-top:16px;display:flex;gap:8px;">
+              <button class="btn btn-primary" onclick="saveSettings()">保存配置</button>
+              <button class="btn btn-ghost" onclick="loadSettings()">重置</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h2>编程 Agent / 工具调用</h2></div>
+          <div class="panel-body">
+            <div class="field full">
+              <label class="switch-row">
+                <span class="switch">
+                  <input type="checkbox" id="cfgToolEmu" onchange="saveChatConfig()">
+                  <span class="slider"></span>
+                </span>
+                <span>启用工具调用模拟 (prompt-based function calling)</span>
+              </label>
+              <div class="hint" style="margin-top:8px;">
+                GitLab Duo 不支持原生 function calling。开启后用 prompt 工程模拟，让
+                <b>opencode</b> 等编程 agent 能调用工具(读写文件、跑命令)。<br>
+                ✅ 实测 <b>opencode 可用</b>(读/写/改文件均通)。开启后会<b>自动强制使用
+                <span class="mono">claude_sonnet_4_5_20250929</span></b>——实测只有它稳定遵循工具协议，
+                你在客户端选什么模型都会切到它。<br>
+                ⚠️ <b>Codex 不可用</b>(它坚持原生 function-calling，拒绝文本协议)；
+                opus/gpt/gemini 等其它模型也拒绝。<b>更费 credits</b>(每轮注入工具定义)，非 100% 可靠。
+              </div>
+              <div id="toolEmuState" class="hint" style="margin-top:6px;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h2>服务信息</h2></div>
+          <div class="panel-body" id="svcInfo" style="font-size:13px;line-height:1.9;">
+            <div class="loading-row"><span class="spinner"></span> 加载中…</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Usage View -->
+    <section id="view-usage" class="hidden">
+      <div class="topbar">
+        <div>
+          <h1>用量看板</h1>
+          <div class="topbar-sub">按 API key、模型、端点统计请求量、失败率、估算 token 与耗时</div>
+        </div>
+        <div class="topbar-actions">
+          <select id="usageDays" class="select" style="width:120px;" onchange="loadUsage()">
+            <option value="1">1 天</option>
+            <option value="7" selected>7 天</option>
+            <option value="30">30 天</option>
+            <option value="90">90 天</option>
+          </select>
+          <button class="btn btn-ghost btn-sm" onclick="loadUsage()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+            刷新
+          </button>
+        </div>
+      </div>
+      <div class="content">
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-label">请求数</div><div class="stat-value" id="usageReq">0</div><div class="stat-sub" id="usageSuccFail">成功 0 · 失败 0</div></div>
+          <div class="stat-card"><div class="stat-label">成功率</div><div class="stat-value" id="usageRate">0%</div><div class="stat-sub">按请求结果统计</div></div>
+          <div class="stat-card accent"><div class="stat-label">估算 tokens</div><div class="stat-value" id="usageTokens">0</div><div class="stat-sub" id="usageTokenSub">输入 0 · 输出 0</div></div>
+          <div class="stat-card"><div class="stat-label">平均耗时</div><div class="stat-value" id="usageLatency">0ms</div><div class="stat-sub">端到端请求耗时</div></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h2>请求量趋势</h2></div>
+          <div class="panel-body" id="usageChart" style="min-height:180px;">
+            <div class="loading-row"><span class="spinner"></span> 加载中...</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h2>聚合统计</h2></div>
+          <div class="panel-body" id="usageGroups">
+            <div class="loading-row"><span class="spinner"></span> 加载中...</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2>最近请求</h2>
+            <div class="panel-actions">
+              <button class="btn btn-ghost btn-sm" onclick="clearUsageLogs()" title="清空全部请求日志">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                清空日志
+              </button>
+            </div>
+          </div>
+          <div class="panel-body" id="usageRecent" style="padding:0;">
+            <div class="loading-row"><span class="spinner"></span> 加载中...</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2>管理操作审计 <span class="hint" style="font-weight:400;">最近的账号/密钥/配置变更</span></h2>
+            <div class="panel-actions">
+              <button class="btn btn-ghost btn-sm" onclick="clearAuditLogs()" title="清空全部审计日志">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                清空审计
+              </button>
+            </div>
+          </div>
+          <div class="panel-body" id="usageAudit" style="padding:0;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- API Keys View -->
+    <section id="view-apikeys" class="hidden">
+      <div class="topbar">
+        <div>
+          <h1>API 密钥</h1>
+          <div class="topbar-sub">生成密钥接入 OpenWebUI、ChatBox、Claude Code 等客户端，兼容 OpenAI / Anthropic 三种格式</div>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-primary" onclick="openGenApiKey()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            生成密钥
+          </button>
+        </div>
+      </div>
+      <div class="content">
+        <div class="panel">
+          <div class="panel-head"><h2>密钥列表</h2></div>
+          <div id="apiKeysTable" class="panel-body" style="padding:0;">
+            <div class="loading-row"><span class="spinner"></span> 加载中…</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h2>接入示例</h2></div>
+          <div class="panel-body">
+            <div style="font-size:12px;color:var(--text-muted);margin-bottom:6px;">
+              Base URL: <code style="font-family:var(--mono);color:var(--accent);" id="exBase"></code>　·
+              密钥在上方生成，三种格式共用同一账号池与模型。
+            </div>
+            <div class="ep-tabs">
+              <button class="ep-tab active" onclick="switchEp(this,'ep-openai')">OpenAI Chat</button>
+              <button class="ep-tab" onclick="switchEp(this,'ep-anthropic')">Anthropic Messages</button>
+              <button class="ep-tab" onclick="switchEp(this,'ep-responses')">OpenAI Responses</button>
+            </div>
+
+            <div id="ep-openai" class="ep-pane">
+              <span class="ep-path">POST /v1/chat/completions</span>
+              <span style="font-size:11px;color:var(--text-faint);margin-left:6px;">通用，OpenWebUI / ChatBox / OpenAI SDK</span>
+              <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">复制</button><span class="cmt">curl</span> <span class="hl" data-host></span>/v1/chat/completions \
+  -H <span class="cmt">"Authorization: Bearer $API_KEY"</span> \
+  -H <span class="cmt">"Content-Type: application/json"</span> \
+  -d '{"model":"<span data-model>gpt_5_5</span>","messages":[{"role":"user","content":"hello"}],"stream":true}'</div>
+            </div>
+
+            <div id="ep-anthropic" class="ep-pane" style="display:none;">
+              <span class="ep-path">POST /v1/messages</span>
+              <span style="font-size:11px;color:var(--text-faint);margin-left:6px;">Anthropic SDK / Claude 生态客户端</span>
+              <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">复制</button><span class="cmt">curl</span> <span class="hl" data-host></span>/v1/messages \
+  -H <span class="cmt">"x-api-key: $API_KEY"</span> \
+  -H <span class="cmt">"anthropic-version: 2023-06-01"</span> \
+  -H <span class="cmt">"Content-Type: application/json"</span> \
+  -d '{"model":"<span data-model>gpt_5_5</span>","max_tokens":1024,"system":"You are helpful.","messages":[{"role":"user","content":"hello"}]}'</div>
+            </div>
+
+            <div id="ep-responses" class="ep-pane" style="display:none;">
+              <span class="ep-path">POST /v1/responses</span>
+              <span style="font-size:11px;color:var(--text-faint);margin-left:6px;">新版 OpenAI SDK (Responses API)</span>
+              <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">复制</button><span class="cmt">curl</span> <span class="hl" data-host></span>/v1/responses \
+  -H <span class="cmt">"Authorization: Bearer $API_KEY"</span> \
+  -H <span class="cmt">"Content-Type: application/json"</span> \
+  -d '{"model":"<span data-model>gpt_5_5</span>","input":"hello","instructions":"You are helpful."}'</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Modal -->
+<div id="modalRoot"></div>
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+const API = '';  // same origin
+let TOKEN = localStorage.getItem('duo_webui_token') || '';
+let currentView = 'accounts';
+let models = [];
+
+/* ---------- Auth ---------- */
+function doLogin() {
+  const v = document.getElementById('loginToken').value.trim();
+  if (!v) return toast('请输入令牌', 'error');
+  TOKEN = v;
+  const btn = document.querySelector('.btn-login');
+  if (btn) { btn.disabled = true; btn.textContent = '验证中…'; }
+  // verify(noLogout: 登录阶段 401 不触发刷新，让下面的 catch 弹出错误提示)
+  fetchJson('/v1/accounts/pool/summary', { noLogout: true }).then(r => {
+    localStorage.setItem('duo_webui_token', TOKEN);
+    enterApp();
+  }).catch(e => {
+    TOKEN = ''; localStorage.removeItem('duo_webui_token');
+    const inp = document.getElementById('loginToken');
+    if (inp) { inp.classList.add('input-error'); inp.focus(); inp.select(); }
+    toast('令牌无效，请检查后重试', 'error');
+  }).finally(() => {
+    if (btn) { btn.disabled = false; btn.textContent = '登 录'; }
+  });
+}
+function logout() {
+  TOKEN = ''; localStorage.removeItem('duo_webui_token');
+  location.reload();
+}
+function enterApp() {
+  document.getElementById('loginView').classList.add('hidden');
+  document.getElementById('appView').classList.remove('hidden');
+  switchView('overview');
+}
+
+/* ---------- Fetch helpers ---------- */
+async function fetchJson(path, opts={}) {
+  const headers = { 'X-WebUI-Token': TOKEN, 'Content-Type': 'application/json', ...(opts.headers||{}) };
+  const res = await fetch(API + path, { ...opts, headers });
+  const txt = await res.text();
+  let data; try { data = txt ? JSON.parse(txt) : {}; } catch { data = { raw: txt }; }
+  if (res.status === 401) {
+    // 已登录后令牌失效才自动登出刷新；登录验证阶段(opts.noLogout)只抛错，由调用方提示
+    if (!opts.noLogout && !document.getElementById('appView').classList.contains('hidden')) logout();
+    throw new Error(data.detail || '令牌无效或已过期');
+  }
+  if (!res.ok) throw new Error(data.detail || data.raw || ('HTTP '+res.status));
+  return data;
+}
+
+function toast(msg, type='info') {
+  const el = document.createElement('div');
+  el.className = 'toast ' + type;
+  el.textContent = msg;
+  document.getElementById('toastWrap').appendChild(el);
+  setTimeout(() => { el.style.opacity='0'; el.style.transition='opacity .3s'; setTimeout(()=>el.remove(),300); }, 3200);
+}
+
+/* ---------- View switching ---------- */
+function switchView(v) {
+  currentView = v;
+  document.querySelectorAll('.nav-item[data-view]').forEach(b => b.classList.toggle('active', b.dataset.view===v));
+  document.querySelectorAll('section[id^="view-"]').forEach(s => s.classList.add('hidden'));
+  document.getElementById('view-'+v).classList.remove('hidden');
+  if (v==='overview') loadOverview();
+  if (v==='accounts') refreshAccounts();
+  if (v==='settings') loadSettings();
+  if (v==='chat') loadModels();
+  if (v==='usage') loadUsage();
+  if (v==='apikeys') refreshApiKeys();
+}
+
+/* ---------- Theme ---------- */
+function applyTheme(t) {
+  document.documentElement.setAttribute('data-theme', t);
+  const lbl = document.getElementById('themeLabel');
+  const ico = document.getElementById('themeIcon');
+  if (lbl) lbl.textContent = t==='dark' ? '浅色模式' : '深色模式';
+  if (ico) ico.innerHTML = t==='dark'
+    ? '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.2" y1="4.2" x2="5.6" y2="5.6"/><line x1="18.4" y1="18.4" x2="19.8" y2="19.8"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.2" y1="19.8" x2="5.6" y2="18.4"/><line x1="18.4" y1="5.6" x2="19.8" y2="4.2"/>'
+    : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+}
+function toggleTheme() {
+  const cur = document.documentElement.getAttribute('data-theme')==='dark' ? 'light' : 'dark';
+  localStorage.setItem('duo_theme', cur);
+  applyTheme(cur);
+}
+// 初始化主题(优先用户手动选择，否则默认深色)
+(function initTheme(){
+  const saved = localStorage.getItem('duo_theme');
+  applyTheme(saved || 'dark');
+})();
+
+/* ---------- Charts (inline SVG, no deps) ---------- */
+function barChart(series) {
+  series = series || [];
+  if (!series.length) return '<div class="hint" style="padding:24px;text-align:center;">暂无数据</div>';
+  const W=620, H=170, pad={l:30,r:10,t:10,b:22};
+  const iw=W-pad.l-pad.r, ih=H-pad.t-pad.b;
+  const max=Math.max(1, ...series.map(d=>d.requests||0));
+  const bw=iw/series.length, gap=Math.min(8, bw*0.3);
+  const yticks=[0, Math.ceil(max/2), max];
+  let g='';
+  yticks.forEach(v=>{ const y=pad.t+ih-(v/max)*ih;
+    g+=`<line class="grid-line" x1="${pad.l}" y1="${y.toFixed(1)}" x2="${W-pad.r}" y2="${y.toFixed(1)}"/>`;
+    g+=`<text class="axis-label" x="${pad.l-5}" y="${(y+3).toFixed(1)}" text-anchor="end">${v}</text>`; });
+  series.forEach((d,i)=>{
+    const x=pad.l+i*bw+gap/2, w=bw-gap;
+    const okH=((d.success||0)/max)*ih, failH=((d.failed||0)/max)*ih;
+    const okY=pad.t+ih-okH, failY=okY-failH;
+    if (okH>0) g+=`<rect class="bar-ok" x="${x.toFixed(1)}" y="${okY.toFixed(1)}" width="${w.toFixed(1)}" height="${okH.toFixed(1)}" rx="2"><title>${d.date} 成功 ${d.success}</title></rect>`;
+    if (failH>0) g+=`<rect class="bar-fail" x="${x.toFixed(1)}" y="${failY.toFixed(1)}" width="${w.toFixed(1)}" height="${failH.toFixed(1)}" rx="2"><title>${d.date} 失败 ${d.failed}</title></rect>`;
+    const lbl=(d.date||'').slice(5);
+    if (series.length<=10 || i%2===0)
+      g+=`<text class="axis-label" x="${(x+w/2).toFixed(1)}" y="${H-7}" text-anchor="middle">${lbl}</text>`;
+  });
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">${g}</svg>
+    <div class="chart-legend"><span><i style="background:var(--success)"></i>成功</span><span><i style="background:var(--danger)"></i>失败</span></div>`;
+}
+
+/* ---------- Overview ---------- */
+async function loadOverview() {
+  try {
+    const r = await fetchJson('/v1/overview');
+    renderOverview(r);
+    // 额度未知且有账号时，自动静默查一次(走服务端 5 分钟缓存，不会反复打 GitLab)
+    const accs = r.accounts || [];
+    if (accs.length && !(r.credits && r.credits.known) && (Date.now() - _creditsTs > CREDITS_TTL)) {
+      const sub = document.getElementById('ovCreditsSub');
+      if (sub) sub.textContent = '正在查询额度…';
+      try {
+        const cr = await fetchJson('/v1/accounts/pool/credits', { method:'POST' });
+        _credits = cr.credits || _credits;   // 存进共享缓存，账号池页直接复用(避免重复查)
+        _creditsTs = Date.now();
+        renderOverview(await fetchJson('/v1/overview'));   // 用查到的额度重渲染
+      } catch(_) {
+        if (sub) sub.textContent = '额度查询失败，可去账号池重试';
+      }
+    }
+  } catch(e) { toast('总览加载失败: '+(e.message||e), 'error'); }
+}
+function renderOverview(r) {
+  const pool=r.pool||{}, by=pool.by_status||{}, u7=r.usage_7d||{}, ut=r.usage_today||{};
+  const active=by.active||0;
+  document.getElementById('ovActive').innerHTML = `${active}<span style="font-size:18px;color:var(--text-faint)"> / ${pool.total_accounts||0}</span>`;
+  const sp=[]; if(by.depleted)sp.push(`额度耗尽 ${by.depleted}`); if(by.cooldown)sp.push(`冷却 ${by.cooldown}`); if(by.invalid)sp.push(`失效 ${by.invalid}`); if(by.disabled)sp.push(`禁用 ${by.disabled}`);
+  document.getElementById('ovActiveSub').textContent = sp.join(' · ') || '全部活跃';
+  const cr=r.credits||{};
+  document.getElementById('ovCredits').textContent = cr.known && cr.total_remaining!=null ? cr.total_remaining : '—';
+  document.getElementById('ovCreditsSub').textContent =
+    cr.known ? 'credits 剩余' : ((r.accounts||[]).length ? '正在查询额度…' : '先添加账号');
+  document.getElementById('ovToday').textContent = ut.requests||0;
+  document.getElementById('ovTodaySub').textContent = `成功 ${ut.success||0} · 失败 ${ut.failed||0}`;
+  document.getElementById('ovRate').textContent = (u7.success_rate||0)+'%';
+  document.getElementById('ovRateSub').textContent = `${u7.requests||0} 次 · 均 ${u7.avg_latency_ms||0}ms`;
+
+  // alerts
+  const ab=document.getElementById('ovAlerts'); const alerts=r.alerts||[];
+  if (!alerts.length) ab.innerHTML = `<div class="ov-alert-ok">✓ 一切正常，没有需要关注的预警</div>`;
+  else ab.innerHTML = alerts.map(a=>`<div class="ov-alert ${a.level==='error'?'error':'warn'}"><span class="ico">${a.level==='error'?'⛔':'⚠️'}</span><span>${esc(a.msg)}</span></div>`).join('');
+
+  // chart
+  document.getElementById('ovChart').innerHTML = barChart(u7.series||[]);
+  const tk=u7.tokens||{};
+  document.getElementById('ovChartHint').textContent = `共 ${(tk.total||0).toLocaleString()} tokens`;
+
+  // top models
+  const tm=u7.by_model||[]; const mbox=document.getElementById('ovModels');
+  if (!tm.length) mbox.innerHTML = `<div class="hint">近 7 天暂无调用</div>`;
+  else { const mmax=Math.max(1,...tm.map(m=>m.requests));
+    mbox.innerHTML = tm.map(m=>`<div class="ov-model-row"><span class="mname" title="${esc(m.name)}">${esc(m.name)}</span><span class="mbar"><span style="width:${(m.requests/mmax*100).toFixed(0)}%"></span></span><b>${m.requests}</b></div>`).join(''); }
+
+  // recent
+  renderUsageRecent_into('ovRecent', r.usage_7d && r.usage_7d.recent || []);
+}
+
+/* ---------- Accounts ---------- */
+let _credits = {};   // account_id -> {total, used, remaining}
+let _creditsTs = 0;        // 上次查询余额的时间戳
+const CREDITS_TTL = 120000; // 2 分钟内不重复自动查
+
+async function refreshAccounts() {
+  try {
+    const [list, summary, cfg] = await Promise.all([
+      fetchJson('/v1/accounts/pool'),
+      fetchJson('/v1/accounts/pool/summary'),
+      fetchJson('/v1/accounts/pool/config'),
+    ]);
+    renderStats(summary, cfg);
+    renderAccounts(list.accounts||[]);
+    // 自动加载余额：超过 TTL，或本地还没有任何额度数据时(避免一直显示"未查询")
+    const hasCredits = Object.keys(_credits).length > 0;
+    if ((list.accounts||[]).length && (!hasCredits || Date.now() - _creditsTs > CREDITS_TTL)) {
+      loadCredits(true);   // 静默
+    }
+  } catch(e) { toast('加载失败: '+(e.message||e), 'error'); }
+}
+
+async function loadCredits(silent=false) {
+  try {
+    if (!silent) toast('正在查询 credits 余额...', 'info');
+    // 手动点击=强制刷新; 自动静默=走服务端缓存
+    const url = '/v1/accounts/pool/credits' + (silent ? '' : '?force=true');
+    const r = await fetchJson(url, { method:'POST' });
+    _credits = r.credits || {};
+    _creditsTs = Date.now();
+    const list = await fetchJson('/v1/accounts/pool');
+    renderAccounts(list.accounts||[]);
+    renderCreditsStat();
+    if (!silent) toast('余额已更新', 'success');
+  } catch(e){ if (!silent) toast('查询余额失败: '+(e.message||e), 'error'); }
+}
+
+function renderStats(s, c) {
+  const by = s.by_status||{};
+  const active = by.active||0;
+  document.getElementById('stTotal').textContent = s.total_accounts||0;
+  document.getElementById('stActiveNum').textContent = active;
+  // 状态分解
+  const parts = [];
+  if (active) parts.push(`活跃 ${active}`);
+  if (by.depleted) parts.push(`额度耗尽 ${by.depleted}`);
+  if (by.cooldown) parts.push(`冷却 ${by.cooldown}`);
+  if (by.invalid) parts.push(`失效 ${by.invalid}`);
+  if (by.disabled) parts.push(`禁用 ${by.disabled}`);
+  document.getElementById('stStatusBreak').textContent = parts.join(' · ') || '—';
+  document.getElementById('stRate').textContent = (s.success_rate||0) + '%';
+  document.getElementById('stSuccFail').textContent = '成功 ' + (s.total_success||0) + ' · 失败 ' + (s.total_failure||0);
+  document.getElementById('stReq').textContent = s.total_requests||0;
+  const strat = c.strategy||'round_robin';
+  const map = {round_robin:'轮询', random:'随机', least_used:'最少使用'};
+  document.getElementById('stReqSub').textContent = `进行中 ${s.in_flight||0} · ${map[strat]||strat}`;
+  renderCreditsStat();
+  const dot = document.getElementById('poolStatusDot');
+  const txt = document.getElementById('poolStatusText');
+  if ((s.total_accounts||0)===0) { dot.classList.add('off'); txt.textContent='空池'; }
+  else { dot.classList.remove('off'); txt.textContent = active>0 ? '运行中' : '全部不可用'; }
+}
+
+function renderCreditsStat() {
+  const el = document.getElementById('stCredits'), sub = document.getElementById('stCreditsSub');
+  if (!el) return;
+  const vals = Object.values(_credits).filter(c=>c && !c.error && c.total!=null);
+  if (!vals.length) { el.textContent='—'; sub.textContent='点「查询余额」获取'; return; }
+  const rem = vals.reduce((s,c)=>s+(c.remaining!=null?c.remaining:(c.total-c.used)),0);
+  const total = vals.reduce((s,c)=>s+(c.total||0),0);
+  el.textContent = rem.toFixed(1);
+  sub.textContent = `共 ${total} · ${vals.length} 个账号已查`;
+}
+
+function statusBadge(acc) {
+  let st = acc.status;
+  if (!acc.enabled) st = 'disabled';
+  else if (acc.status==='cooldown') st='cooldown';
+  else if (acc.status==='invalid') st='invalid';
+  else st='active';
+  // 额度查询认证失败(凭据无效) → 显示「凭据失效」；额度耗尽 → 「额度耗尽」
+  if (st==='active' && _creditsAuthErr(acc.id)) st='invalid';
+  else if (st==='active' && _creditsDepleted(acc.id)) st='depleted';
+  const labels = {active:'活跃', cooldown:'冷却中', disabled:'已禁用', invalid:'已失效', depleted:'额度耗尽'};
+  return `<span class="badge badge-${st}"><span class="badge-dot"></span>${labels[st]}</span>`;
+}
+
+// 额度查询返回认证类错误(拿不到 namespace/401 等) → 凭据无效
+function _creditsAuthErr(id) {
+  const c = _credits[id];
+  if (!c || !c.error) return false;
+  const e = String(c.error).toLowerCase();
+  return ['namespace','认证','401','403','csrf','unauthorized','forbidden','sign_in','group'].some(h=>e.includes(h));
+}
+
+function _creditsDepleted(id) {
+  const c = _credits[id];
+  if (!c || c.error) return false;
+  const rem = c.remaining!=null ? c.remaining : (c.total!=null && c.used!=null ? c.total-c.used : null);
+  return rem!=null && rem <= 0;
+}
+
+function fmtTs(t) { if(!t) return '—'; const d=new Date(t*1000); return d.toLocaleString('zh-CN',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}); }
+function fmtRel(t) { if(!t) return '从未'; const s=Date.now()/1000-t; if(s<60)return Math.floor(s)+'秒前'; if(s<3600)return Math.floor(s/60)+'分前'; if(s<86400)return Math.floor(s/3600)+'小时前'; return Math.floor(s/86400)+'天前'; }
+
+function trialBadge(a) {
+  const ends = (a.trial_ends_at && a.trial_ends_at>0) ? a.trial_ends_at : (a.created_at ? a.created_at + 30*86400 : 0);
+  if (!ends) return '';
+  const est = !(a.trial_ends_at && a.trial_ends_at>0);
+  const days = Math.floor((ends - Date.now()/1000)/86400);
+  let col, txt;
+  if (days < 0) { col='var(--danger)'; txt='试用已到期'; }
+  else if (days <= 7) { col='#d97706'; txt=`试用剩 ${days} 天`; }
+  else { col='var(--text-faint)'; txt=`试用剩 ${days} 天`; }
+  return `<div style="font-size:11px;color:${col};margin-top:2px;" title="到期 ${new Date(ends*1000).toLocaleDateString()}${est?' (按加入日+30天估算)':''}">⏳ ${txt}${est?'*':''}</div>`;
+}
+
+function creditInfo(id) {
+  const c = _credits[id];
+  if (!c || c.error || c.total == null) return null;
+  const used = c.used||0, total = c.total||0, rem = c.remaining!=null?c.remaining:(total-used);
+  const pct = total>0 ? Math.min(100, used/total*100) : 0;
+  const col = rem<=0 ? 'var(--danger)' : (rem < total*0.2 ? '#d97706' : 'var(--success)');
+  return { used, total, rem, pct, col };
+}
+
+let _selectedAccountIds = new Set();
+
+function renderAccounts(accs) {
+  const box = document.getElementById('accountsTable');
+  if (!accs.length) {
+    box.innerHTML = `<div class="empty" style="padding:36px 20px;">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+      <div style="font-weight:600;margin:6px 0 2px;">欢迎使用 DuoGate · 3 步开始</div>
+      <div style="display:grid;gap:10px;max-width:440px;margin:14px auto 0;text-align:left;">
+        <div style="display:flex;gap:10px;align-items:flex-start;"><b style="flex:0 0 22px;height:22px;line-height:22px;text-align:center;border-radius:50%;background:var(--accent-soft);color:var(--accent);">1</b><div>点右上角<b>「手动添加」</b>加入 GitLab 账号(推荐 Personal Access Token，<code>api</code> 权限)</div></div>
+        <div style="display:flex;gap:10px;align-items:flex-start;"><b style="flex:0 0 22px;height:22px;line-height:22px;text-align:center;border-radius:50%;background:var(--accent-soft);color:var(--accent);">2</b><div>到<b>「API 密钥」</b>页生成一个 <code>sk-</code> 密钥给客户端用</div></div>
+        <div style="display:flex;gap:10px;align-items:flex-start;"><b style="flex:0 0 22px;height:22px;line-height:22px;text-align:center;border-radius:50%;background:var(--accent-soft);color:var(--accent);">3</b><div>把 base_url 指向 <code>${esc(location.origin)}/v1</code>，用密钥发起对话</div></div>
+      </div>
+      <button class="btn btn-primary" style="margin-top:18px;" onclick="openAddModal()">立即添加账号</button>
+    </div>`;
+    return;
+  }
+  const ids = new Set(accs.map(a=>a.id));
+  _selectedAccountIds = new Set([..._selectedAccountIds].filter(id=>ids.has(id)));
+  box.innerHTML = `<div class="acc-grid">${accs.map(a=>{
+    const down = a.status!=='active' || !a.enabled;
+    const ci = creditInfo(a.id);
+    const cEnt = _credits[a.id];   // 区分三态：未查 / 查失败 / 查成功
+    const checked = _selectedAccountIds.has(a.id) ? 'checked' : '';
+    let creditBlock;
+    if (ci) {
+      creditBlock = `<div class="credit-row">
+           <div class="credit-bar" title="已用 ${ci.used.toFixed(2)} / ${ci.total}"><span style="width:${ci.pct}%;background:${ci.col};"></span></div>
+           <div class="credit-num">剩 <b style="color:${ci.col};">${ci.rem.toFixed(1)}</b><span class="credit-total">/${ci.total}</span></div>
+         </div>`;
+    } else if (cEnt && cEnt.error) {
+      // 查询失败:显示失败原因,而不是误导的"加载中"
+      creditBlock = `<div class="credit-row"><div class="credit-bar"><span style="width:0;background:var(--danger);"></span></div>
+         <div class="credit-num" style="color:var(--danger);" title="${esc(cEnt.error)}">查询失败</div></div>`;
+    } else {
+      // 尚未查询
+      creditBlock = `<div class="credit-row"><div class="credit-bar"><span style="width:0;"></span></div><div class="credit-num" style="color:var(--text-faint);">未查询</div></div>`;
+    }
+    const fail = a.stats.failure_count||0;
+    const errLine = a.stats.last_error
+      ? `<div class="acc-err" title="${esc(a.stats.last_error)}">⚠ ${esc(a.stats.last_error.slice(0,52))}</div>` : '';
+    return `<div class="acc-card${down?' is-down':''}">
+      <div class="acc-card-top">
+        <div style="min-width:0;">
+          <div class="name"><input type="checkbox" ${checked} onclick="event.stopPropagation();toggleAccountSelection('${a.id}', this.checked)" style="margin-right:8px;vertical-align:middle;">${esc(a.name)} <span class="id">${a.id}</span></div>
+          <div class="acc-meta" style="margin-top:4px;">
+            <span class="auth">${esc(a.auth_type)}</span>
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(a.auth_value)}</span>
+          </div>
+          ${trialBadge(a)}
+        </div>
+        ${statusBadge(a)}
+      </div>
+      ${creditBlock}
+      <div class="acc-statline">
+        <span class="ok" title="成功 / 总请求"><b>${a.stats.success_count||0}</b>/${a.stats.total_requests||0} 成功</span>
+        ${fail>0?`<span class="bad" title="失败次数">${fail} 失败${(a.stats.consecutive_failures||0)>0?`·连${a.stats.consecutive_failures}`:''}</span>`:''}
+        <span class="muted">${a.stats.last_success_at?fmtRel(a.stats.last_success_at):'尚无成功'}</span>
+      </div>
+      ${errLine}
+      ${a.note?`<div class="acc-card-stats" style="font-size:11px;">${esc(a.note)}</div>`:''}
+      <div class="acc-card-foot">
+        <div class="iact-group">
+          <button class="iact" data-tip="查询余额" onclick="refreshAccountCredits('${a.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg></button>
+          ${a.enabled
+            ? `<button class="iact" data-tip="禁用(停止轮询)" onclick="toggleAccount('${a.id}',false)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg></button>`
+            : `<button class="iact good" data-tip="启用" onclick="toggleAccount('${a.id}',true)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></button>`}
+          <button class="iact" data-tip="测试连通性" onclick="testAccount('${a.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></button>
+          <button class="iact" data-tip="编辑" onclick="openEditModal('${a.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+          ${(a.status==='cooldown'||a.status==='invalid')?`<button class="iact" data-tip="重置为活跃" onclick="resetAccount('${a.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg></button>`:''}
+        </div>
+        <button class="iact danger" data-tip="删除" onclick="deleteAccount('${a.id}','${esc(a.name)}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
+      </div>
+    </div>`;
+  }).join('')}</div>`;
+}
+
+function esc(s){ return String(s??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function copyToClipboard(text) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    return navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+  }
+  return fallbackCopy(text);
+}
+function fallbackCopy(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text; ta.style.position='fixed'; ta.style.left='-9999px';
+  document.body.appendChild(ta);
+  ta.select(); ta.setSelectionRange(0, 99999);
+  document.execCommand('copy');
+  document.body.removeChild(ta);
+}
+
+/* ---------- Account Import / Export ---------- */
+function downloadJson(filename, data) {
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+function toggleAccountSelection(id, checked) {
+  if (checked) _selectedAccountIds.add(id);
+  else _selectedAccountIds.delete(id);
+}
+
+function openExportAccounts() {
+  const count = _selectedAccountIds.size;
+  const scopeText = count ? `将导出已选中的 ${count} 个账号。` : '当前未选择账号，将导出全部账号。';
+  document.getElementById('modalRoot').innerHTML = `<div class="modal-overlay" onclick="if(event.target===this)closeModal()">
+    <div class="modal" style="max-width:500px;">
+      <div class="modal-head"><h3>导出账号</h3><button class="btn-icon" onclick="closeModal()"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+      <div class="modal-body">
+        <div class="hint" style="margin-bottom:12px;">${scopeText}</div>
+        <div style="display:grid;gap:10px;">
+          <button class="btn btn-ghost" style="justify-content:center;" onclick="exportAccounts(false)">导出脱敏配置</button>
+          <button class="btn btn-primary" style="justify-content:center;" onclick="exportAccounts(true)">导出完整 auth_value</button>
+        </div>
+        <div class="hint" style="margin-top:12px;">脱敏配置用于备份清单；迁移服务器请选择完整 auth_value。</div>
+      </div>
+    </div></div>`;
+}
+
+async function exportAccounts(includeSecrets) {
+  if (includeSecrets && !confirm('导出的文件会包含完整 GitLab cookie/token。只在迁移到可信服务器时使用，确认继续？')) return;
+  try {
+    const params = new URLSearchParams();
+    if (includeSecrets) params.set('include_secrets', 'true');
+    if (_selectedAccountIds.size) params.set('ids', [..._selectedAccountIds].join(','));
+    const r = await fetchJson('/v1/accounts/pool/export' + (params.toString() ? '?' + params.toString() : ''));
+    const stamp = new Date().toISOString().replace(/[:.]/g,'-').slice(0,19);
+    downloadJson(`duogate-accounts-${includeSecrets?'full':'masked'}-${stamp}.json`, r);
+    closeModal();
+    toast(`${includeSecrets?'已导出完整账号配置':'已导出脱敏账号配置'} · ${r.accounts.length} 个账号`,'success');
+  } catch(e){ toast('导出失败: '+(e.message||e),'error'); }
+}
+
+function openImportAccounts() {
+  const root = document.getElementById('modalRoot');
+  root.innerHTML = `<div class="modal-overlay" onclick="if(event.target===this)closeModal()">
+    <div class="modal" style="max-width:640px;">
+      <div class="modal-head"><h3>批量导入账号</h3><button class="btn-icon" onclick="closeModal()"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+      <div class="modal-body">
+        <div class="hint" style="margin-bottom:10px;">粘贴完整导出的 JSON，或账号数组。脱敏导出不能重新导入，因为没有真实 auth_value。</div>
+        <textarea id="importAccountsJson" class="input" style="min-height:240px;font-family:var(--mono);font-size:12px;" placeholder='{"accounts":[{"name":"main","auth_type":"token","auth_value":"glpat-..."}]}'></textarea>
+        <div class="hint" style="margin-top:10px;">重复项按 name + auth_type + auth_value 跳过；导入后可在列表里单独测试连通性。</div>
+      </div>
+      <div class="modal-foot" style="justify-content:space-between;">
+        <button class="btn btn-ghost" onclick="openExportAccounts()">导出配置</button>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-ghost" onclick="closeModal()">取消</button>
+          <button class="btn btn-primary" id="importAccountsBtn" onclick="importAccounts()">导入</button>
+        </div>
+      </div>
+    </div></div>`;
+}
+
+async function importAccounts() {
+  const btn = document.getElementById('importAccountsBtn');
+  const raw = document.getElementById('importAccountsJson').value.trim();
+  if (!raw) { toast('请粘贴 JSON','error'); return; }
+  let payload;
+  try { payload = JSON.parse(raw); }
+  catch(e){ toast('JSON 格式无效: '+e.message,'error'); return; }
+  btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> 导入中';
+  try {
+    const r = await fetchJson('/v1/accounts/pool/import', {method:'POST', body:JSON.stringify(payload)});
+    toast(`导入完成：新增 ${r.created}，跳过 ${r.skipped}，失败 ${r.failed}` , r.failed ? 'info' : 'success');
+    closeModal();
+    refreshAccounts();
+  } catch(e){ toast('导入失败: '+(e.message||e),'error'); btn.disabled=false; btn.textContent='导入'; }
+}
+
+/* ---------- Account CRUD ---------- */
+let editCache = {};
+async function openAddModal() {
+  editCache = {};
+  showModal('添加账号', {
+    name:'', auth_type:'token', auth_value:'', note:'', enabled:true
+  }, false);
+}
+async function openEditModal(id) {
+  try {
+    const r = await fetchJson('/v1/accounts/pool/'+id);
+    editCache = r.account;
+    showModal('编辑账号', r.account, true);
+  } catch(e){ toast('加载失败: '+(e.message||e),'error'); }
+}
+
+function showModal(title, a, isEdit) {
+  const root = document.getElementById('modalRoot');
+  root.innerHTML = `<div class="modal-overlay" onclick="if(event.target===this)closeModal()">
+    <div class="modal">
+      <div class="modal-head"><h3>${title}</h3><button class="btn-icon" onclick="closeModal()"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="field full">
+            <label>名称 <span class="req">*</span></label>
+            <input id="f_name" class="input" value="${esc(a.name)}" placeholder="如：主账号 / 工作号">
+          </div>
+          <div class="field">
+            <label>认证方式</label>
+            <select id="f_auth_type" class="select">
+              <option value="token" ${a.auth_type==='token'?'selected':''}>Personal Access Token (推荐，长期有效)</option>
+              <option value="cookie" ${a.auth_type==='cookie'?'selected':''}>Cookie (会过期，需重抓)</option>
+              <option value="session" ${a.auth_type==='session'?'selected':''}>Session Token</option>
+              <option value="oauth" ${a.auth_type==='oauth'?'selected':''}>OAuth Bearer</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>启用</label>
+            <label style="display:flex;align-items:center;gap:8px;font-weight:400;padding-top:8px;">
+              <input type="checkbox" id="f_enabled" ${a.enabled?'checked':''}> 启用此账号
+            </label>
+          </div>
+          <div class="field full">
+            <label>认证值 <span class="req">*</span> ${isEdit?'<span style="color:var(--text-faint);font-weight:400;">(留空则不修改)</span>':''}</label>
+            <textarea id="f_auth_value" class="input" placeholder="${a.auth_type==='cookie'?'_gitlab_session=xxx; cf_clearance=...':'glpat-xxxxxxxxxxxx'}">${esc(isEdit?'':a.auth_value)}</textarea>
+            <div class="hint">PAT(推荐): GitLab → 头像 → Edit profile → Access Tokens，勾 <b>api</b> 范围，有效期设最长。Cookie 会过期，需 F12 重抓。</div>
+          </div>
+          <div class="field full">
+            <label>备注</label>
+            <input id="f_note" class="input" value="${esc(a.note||'')}" placeholder="可选">
+          </div>
+          <div class="field full">
+            <label>试用到期日 <span style="color:var(--text-faint);font-weight:400;">(可选，留空按加入日+30天估算)</span></label>
+            <input id="f_trial_ends" type="date" class="input" value="${a.trial_ends_at?new Date(a.trial_ends_at*1000).toISOString().slice(0,10):''}">
+            <div class="hint">GitLab Duo 试用 30 天到期，填上真实到期日可准确提醒</div>
+          </div>
+          <div class="field full">
+            <label>单账号并发上限 <span style="color:var(--text-faint);font-weight:400;">(0=不限)</span></label>
+            <input id="f_max_concurrent" type="number" min="0" class="input" value="${a.max_concurrent||0}">
+            <div class="hint">同时进行的请求数上限，给该账号限速、降低被风控概率；留 0 用池默认</div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" onclick="closeModal()">取消</button>
+        <button class="btn btn-primary" id="saveAccBtn" onclick="saveAccount(${isEdit?'true':'false'}, '${esc(a.id||'')}')">保存</button>
+      </div>
+    </div></div>`;
+}
+
+function closeModal(){ document.getElementById('modalRoot').innerHTML=''; }
+
+async function saveAccount(isEdit, id) {
+  const btn = document.getElementById('saveAccBtn');
+  btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> 保存中';
+  const body = {
+    name: document.getElementById('f_name').value.trim(),
+    auth_type: document.getElementById('f_auth_type').value,
+    auth_value: document.getElementById('f_auth_value').value.trim(),
+    note: document.getElementById('f_note').value.trim(),
+    enabled: document.getElementById('f_enabled').checked,
+  };
+  const td = document.getElementById('f_trial_ends').value;
+  body.trial_ends_at = td ? Math.floor(new Date(td+'T00:00:00').getTime()/1000) : 0;
+  body.max_concurrent = parseInt(document.getElementById('f_max_concurrent').value||'0', 10) || 0;
+  if (!body.name) { toast('请填写名称','error'); btn.disabled=false; btn.textContent='保存'; return; }
+  if (!isEdit && !body.auth_value) { toast('请填写认证值','error'); btn.disabled=false; btn.textContent='保存'; return; }
+  if (isEdit && !body.auth_value) delete body.auth_value;
+  try {
+    if (isEdit) await fetchJson('/v1/accounts/pool/'+id, { method:'PUT', body: JSON.stringify(body) });
+    else await fetchJson('/v1/accounts/pool', { method:'POST', body: JSON.stringify(body) });
+    toast(isEdit?'已更新':'已添加','success');
+    closeModal();
+    refreshAccounts();
+  } catch(e){ toast('保存失败: '+(e.message||e),'error'); btn.disabled=false; btn.textContent='保存'; }
+}
+
+async function deleteAccount(id, name) {
+  if (!confirm('确定删除账号「'+name+'」？此操作不可撤销。')) return;
+  try { await fetchJson('/v1/accounts/pool/'+id, {method:'DELETE'}); toast('已删除','success'); refreshAccounts(); }
+  catch(e){ toast('删除失败: '+(e.message||e),'error'); }
+}
+
+async function resetAccount(id) {
+  try { await fetchJson('/v1/accounts/pool/'+id+'/reset', {method:'POST'}); toast('已重置为活跃','success'); refreshAccounts(); }
+  catch(e){ toast('重置失败: '+(e.message||e),'error'); }
+}
+
+async function testAccount(id) {
+  toast('正在测试…','info');
+  try {
+    const r = await fetchJson('/v1/accounts/pool/'+id+'/test', {method:'POST'});
+    if (r.status==='ok') {
+      toast('测试成功: '+(r.user&&r.user.username?('@'+r.user.username):'OK'),'success');
+    } else if (r.status==='fail') {
+      toast('认证失败 (HTTP '+r.http_code+')','error');
+    } else {
+      toast('测试出错: '+(r.detail||''),'error');
+    }
+    refreshAccounts();
+  } catch(e){ toast('测试失败: '+(e.message||e),'error'); }
+}
+
+async function refreshAccountCredits(id) {
+  toast('正在查询余额…','info');
+  try {
+    const r = await fetchJson('/v1/accounts/pool/'+id+'/credits', {method:'POST'});
+    _credits[id] = r.credits;
+    const list = await fetchJson('/v1/accounts/pool');
+    renderAccounts(list.accounts||[]);
+    renderCreditsStat();
+    const c = r.credits;
+    if (c && c.remaining!=null) toast(`余额: 剩 ${c.remaining.toFixed(2)} / ${c.total}`,'success');
+    else toast('已更新','success');
+  } catch(e){ toast('查询失败: '+(e.message||e),'error'); }
+}
+
+async function toggleAccount(id, enabled) {
+  try {
+    await fetchJson('/v1/accounts/pool/'+id, {method:'PUT', body: JSON.stringify({enabled})});
+    toast(enabled?'已启用':'已禁用','success');
+    refreshAccounts();
+  } catch(e){ toast('操作失败: '+(e.message||e),'error'); }
+}
+
+/* ---------- Usage ---------- */
+async function loadUsage() {
+  const days = document.getElementById('usageDays') ? document.getElementById('usageDays').value : 7;
+  try {
+    const r = await fetchJson('/v1/usage/summary?days=' + encodeURIComponent(days) + '&limit=500');
+    renderUsage(r);
+    loadAudit();
+  } catch(e){ toast('用量加载失败: '+(e.message||e),'error'); }
+}
+
+async function loadAudit() {
+  const box = document.getElementById('usageAudit');
+  if (!box) return;
+  try {
+    const r = await fetchJson('/v1/audit/recent?limit=50');
+    const rows = r.items || [];
+    if (!rows.length) { box.innerHTML = `<div class="empty"><div>暂无管理操作记录</div></div>`; return; }
+    box.innerHTML = `<div style="overflow:auto;"><table style="width:100%;border-collapse:collapse;font-size:12px;">
+      <thead><tr style="color:var(--text-muted);text-align:left;border-bottom:1px solid var(--border);">
+        <th style="padding:10px 12px;">时间</th><th>操作</th><th>来源</th><th>详情</th></tr></thead><tbody>${rows.map(x=>{
+        const det = Object.entries(x).filter(([k])=>!['ts','action','client','ua'].includes(k))
+          .map(([k,v])=>`${k}=${Array.isArray(v)?v.join('/'):v}`).join(' · ');
+        return `<tr style="border-bottom:1px solid var(--border);">
+          <td style="padding:9px 12px;white-space:nowrap;">${fmtTs(x.ts)}</td>
+          <td><code style="font-size:11px;">${esc(x.action||'')}</code></td>
+          <td style="white-space:nowrap;">${esc(x.client||'')}</td>
+          <td style="color:var(--text-muted);max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${esc(det)}">${esc(det)}</td>
+        </tr>`; }).join('')}</tbody></table></div>`;
+  } catch(e) { box.innerHTML = `<div class="empty"><div>审计加载失败</div></div>`; }
+}
+
+function renderUsage(r) {
+  document.getElementById('usageReq').textContent = r.total_requests || 0;
+  document.getElementById('usageSuccFail').textContent = `成功 ${r.success||0} · 失败 ${r.failed||0}`;
+  document.getElementById('usageRate').textContent = (r.success_rate || 0) + '%';
+  document.getElementById('usageTokens').textContent = (r.tokens && r.tokens.total || 0).toLocaleString();
+  document.getElementById('usageTokenSub').textContent = `输入 ${(r.tokens&&r.tokens.prompt)||0} · 输出 ${(r.tokens&&r.tokens.completion)||0}`;
+  document.getElementById('usageLatency').textContent = (r.avg_latency_ms || 0) + 'ms';
+  document.getElementById('usageChart').innerHTML = barChart(r.series || []);
+  document.getElementById('usageGroups').innerHTML = `
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;">
+      ${usageGroup('按端点', r.by_endpoint)}
+      ${usageGroup('按模型', r.by_model)}
+      ${usageGroup('按 API key', r.by_api_key)}
+      ${usageGroup('按账号来源', r.by_account)}
+    </div>`;
+  renderUsageRecent(r.recent || []);
+}
+
+function usageGroup(title, rows) {
+  rows = rows || [];
+  if (!rows.length) return `<div><h3 style="font-size:13px;margin-bottom:8px;">${title}</h3><div class="hint">暂无数据</div></div>`;
+  return `<div><h3 style="font-size:13px;margin-bottom:8px;">${title}</h3>
+    <div style="display:grid;gap:6px;">${rows.slice(0,6).map(x=>`
+      <div style="border:1px solid var(--border);border-radius:8px;padding:8px 10px;background:var(--surface-2);">
+        <div style="display:flex;justify-content:space-between;gap:8px;font-size:12px;"><b style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(x.name)}</b><span>${x.requests}</span></div>
+        <div style="font-size:11px;color:var(--text-faint);margin-top:3px;">成功 ${x.success} · 失败 ${x.failed} · token ${x.total_tokens}</div>
+      </div>`).join('')}</div></div>`;
+}
+
+let _usageRows = [];        // 当前用量页全部记录
+let _usagePage = 1;         // 当前页
+const USAGE_PAGE_SIZE = 20; // 每页条数
+
+function renderUsageRecent(rows) {
+  _usageRows = rows || [];
+  _usagePage = 1;
+  renderUsagePage();
+}
+
+function renderUsagePage() {
+  const box = document.getElementById('usageRecent');
+  if (!box) return;
+  const rows = _usageRows;
+  if (!rows.length) {
+    box.innerHTML = `<div class="empty"><div>暂无请求日志</div></div>`;
+    return;
+  }
+  const pages = Math.ceil(rows.length / USAGE_PAGE_SIZE);
+  _usagePage = Math.min(Math.max(1, _usagePage), pages);
+  const start = (_usagePage - 1) * USAGE_PAGE_SIZE;
+  const slice = rows.slice(start, start + USAGE_PAGE_SIZE);
+  box.innerHTML = _usageTableHtml(slice) + _usagePagerHtml(rows.length, pages, start, slice.length);
+}
+
+function _usageTableHtml(rows) {
+  return `<div style="overflow:auto;"><table style="width:100%;border-collapse:collapse;font-size:12px;">
+    <thead><tr style="color:var(--text-muted);text-align:left;border-bottom:1px solid var(--border);">
+      <th style="padding:10px 12px;">时间</th><th>端点</th><th>模型</th><th>身份</th><th>结果</th><th>tokens</th><th>耗时</th>
+    </tr></thead><tbody>${rows.map(x=>`
+      <tr style="border-bottom:1px solid var(--border);">
+        <td style="padding:9px 12px;white-space:nowrap;">${fmtTs(x.ts)}</td>
+        <td>${esc(x.endpoint)}</td>
+        <td style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(x.model)}</td>
+        <td style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(x.api_key_label||x.auth_kind)}</td>
+        <td style="color:${x.success?'var(--success)':'var(--danger)'};">${x.success?'成功':'失败'}</td>
+        <td>${x.total_tokens||0}</td>
+        <td>${x.duration_ms||0}ms</td>
+      </tr>`).join('')}</tbody></table></div>`;
+}
+
+function _usagePagerHtml(total, pages, start, shown) {
+  if (pages <= 1) return '';
+  return `<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;font-size:12px;color:var(--text-muted);border-top:1px solid var(--border);">
+    <span>共 ${total} 条 · 第 ${start+1}-${start+shown} 条</span>
+    <span style="display:flex;gap:6px;align-items:center;">
+      <button class="btn btn-ghost btn-sm" ${_usagePage<=1?'disabled':''} onclick="gotoUsagePage(${_usagePage-1})">上一页</button>
+      <span>${_usagePage} / ${pages}</span>
+      <button class="btn btn-ghost btn-sm" ${_usagePage>=pages?'disabled':''} onclick="gotoUsagePage(${_usagePage+1})">下一页</button>
+    </span>
+  </div>`;
+}
+
+function gotoUsagePage(p) { _usagePage = p; renderUsagePage(); }
+
+// 总览页等只展示一小段、不分页
+function renderUsageRecent_into(boxId, rows) {
+  const box = document.getElementById(boxId);
+  if (!box) return;
+  rows = rows || [];
+  if (!rows.length) { box.innerHTML = `<div class="empty"><div>暂无请求日志</div></div>`; return; }
+  box.innerHTML = _usageTableHtml(rows);
+}
+
+async function clearUsageLogs() {
+  if (!confirm('确定清空全部请求日志？此操作不可撤销。')) return;
+  try {
+    const r = await fetchJson('/v1/usage/logs', { method:'DELETE' });
+    toast(`已清空 ${r.cleared||0} 条日志`, 'success');
+    loadUsage();
+  } catch(e) { toast('清空失败: '+(e.message||e), 'error'); }
+}
+
+async function clearAuditLogs() {
+  if (!confirm('确定清空全部审计日志？此操作不可撤销。')) return;
+  try {
+    const r = await fetchJson('/v1/audit/logs', { method:'DELETE' });
+    toast(`已清空 ${r.cleared||0} 条审计`, 'success');
+    loadAudit();
+  } catch(e) { toast('清空失败: '+(e.message||e), 'error'); }
+}
+
+/* ---------- Settings ---------- */
+async function loadSettings() {
+  try {
+    const [cfg, info, chat] = await Promise.all([
+      fetchJson('/v1/accounts/pool/config'),
+      fetchJson('/v1/accounts/info'),
+      fetchJson('/v1/config/chat').catch(()=>({})),
+    ]);
+    document.getElementById('cfgToolEmu').checked = !!chat.tool_emulation_enabled;
+    document.getElementById('toolEmuState').textContent =
+      chat.tool_emulation_enabled ? '当前：已启用' : '当前：已关闭';
+    document.getElementById('cfgStrategy').value = cfg.strategy||'round_robin';
+    document.getElementById('cfgCooldown').value = cfg.cooldown_seconds||60;
+    document.getElementById('cfgMaxFail').value = cfg.max_consecutive_failures||3;
+    document.getElementById('cfgInvalidAuth').checked = cfg.invalid_on_auth_error!==false;
+    const avail = info.available_models || [];
+    const dm = info.default_model || '';
+    const dmOptions = (avail.includes(dm) ? avail : [dm, ...avail])
+      .filter(Boolean)
+      .map(m=>`<option value="${esc(m)}" ${m===dm?'selected':''}>${esc(m)}</option>`).join('');
+    document.getElementById('svcInfo').innerHTML = `
+      <div class="kv-grid">
+        <div class="kv-item"><div class="k">传输方式</div><div class="v">${esc(info.transport||'纯 HTTP/WS')}</div></div>
+        <div class="kv-item"><div class="k">GitLab 地址</div><div class="v mono">${esc(info.base_url||'-')}</div></div>
+        <div class="kv-item"><div class="k">OpenAI 端点</div><div class="v mono">${esc(info.openai_endpoint||(location.origin+'/v1'))}</div></div>
+        <div class="kv-item"><div class="k">TLS 校验</div><div class="v">${info.tls_verify?'已启用':'已关闭'}</div></div>
+      </div>
+      <div class="kv-item" style="border:1px solid var(--border);border-radius:var(--radius-sm);margin-top:12px;">
+        <div class="k">默认模型 <span style="color:var(--text-faint);font-weight:400;text-transform:none;">(请求未指定 model 时使用，建议选便宜的省 credits)</span></div>
+        <div style="display:flex;gap:8px;align-items:center;margin-top:6px;">
+          <select id="cfgDefaultModel" class="select" style="flex:1;max-width:340px;">${dmOptions}</select>
+          <button class="btn btn-ghost btn-sm" onclick="saveDefaultModel()">设为默认</button>
+        </div>
+      </div>
+      <div class="kv-item" style="border:1px solid var(--border);border-radius:var(--radius-sm);margin-top:10px;">
+        <div class="k">可用模型 (${avail.length}) ${info.models_cached?'':'<span style="color:var(--text-faint);font-weight:400;text-transform:none;">· 点对话页「🔄」拉取真实列表</span>'}</div>
+        <div class="v" style="margin-top:6px;">${avail.map(m=>'<span class="tag" style="margin:0 4px 4px 0;">'+esc(m)+'</span>').join('')||'<span style="color:var(--text-faint);">暂无</span>'}</div>
+      </div>`;
+    // 单请求重试次数是服务端配置(非账号池配置)，此处只读展示，不可改
+    document.getElementById('cfgRetry').value = 3;
+  } catch(e){ toast('加载设置失败: '+(e.message||e),'error'); }
+}
+
+async function saveSettings() {
+  const body = {
+    strategy: document.getElementById('cfgStrategy').value,
+    cooldown_seconds: parseInt(document.getElementById('cfgCooldown').value),
+    max_consecutive_failures: parseInt(document.getElementById('cfgMaxFail').value),
+    invalid_on_auth_error: document.getElementById('cfgInvalidAuth').checked,
+  };
+  try { await fetchJson('/v1/accounts/pool/config', {method:'PUT', body:JSON.stringify(body)}); toast('已保存','success'); }
+  catch(e){ toast('保存失败: '+(e.message||e),'error'); }
+}
+
+async function saveChatConfig() {
+  const on = document.getElementById('cfgToolEmu').checked;
+  const stateEl = document.getElementById('toolEmuState');
+  try {
+    const r = await fetchJson('/v1/config/chat', {method:'PUT',
+      body: JSON.stringify({tool_emulation_enabled: on})});
+    stateEl.textContent = on ? '当前：已启用' : '当前：已关闭';
+    toast(on ? '工具调用模拟已开启' : '工具调用模拟已关闭', 'success');
+    if (on && r.persisted === false) toast('注意：已运行时生效，但写回 config.yaml 失败', 'error');
+  } catch(e) {
+    document.getElementById('cfgToolEmu').checked = !on;   // 失败回滚 UI
+    toast('保存失败: '+(e.message||e), 'error');
+  }
+}
+
+async function saveDefaultModel() {
+  const m = document.getElementById('cfgDefaultModel').value;
+  if (!m) return;
+  try {
+    await fetchJson('/v1/config/default-model', {method:'PUT', body:JSON.stringify({model:m})});
+    toast('默认模型已设为 '+m, 'success');
+  } catch(e){ toast('设置失败: '+(e.message||e),'error'); }
+}
+
+/* ---------- Chat ---------- */
+async function loadModels(manual=false) {
+  const sel = document.getElementById('chatModel');
+  const prev = sel.value;
+  try {
+    if (manual) {
+      // 一键从 GitLab 动态拉取真实可用模型(手动=强制刷新)
+      toast('正在从 GitLab 拉取模型...', 'info');
+      const r = await fetchJson('/v1/models/refresh?force=true', { method:'POST' });
+      models = (r.models||[]).map(m=>m.ref);
+      sel.innerHTML = (r.models||[]).map(m=>`<option value="${esc(m.ref)}">${esc(m.name||m.ref)}</option>`).join('');
+      if (prev && models.includes(prev)) sel.value = prev;
+      else if (r.default && models.includes(r.default)) sel.value = r.default;
+      toast(`已拉取 ${models.length} 个真实模型`, 'success');
+    } else {
+      const r = await fetchJson('/v1/models');
+      models = (r.data||[]).map(m=>m.id);
+      sel.innerHTML = models.map(m=>`<option value="${esc(m)}">${esc(m)}</option>`).join('');
+      if (prev && models.includes(prev)) sel.value = prev;
+    }
+  } catch(e){ toast('模型加载失败: '+(e.message||e), 'error'); }
+}
+
+const CHAT_EMPTY_HTML = `<div class="chat-empty">
+  <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a9 9 0 0 0-9 9c0 1.6.42 3.1 1.15 4.4L3 21l4.8-1.1A9 9 0 1 0 12 3z"/></svg></div>
+  <h3>开始一段对话</h3>
+  <p>消息将通过账号池自动挑选可用账号发送，验证端到端链路。试试下面的例子：</p>
+  <div class="chat-suggest">
+    <button onclick="useSuggest(this)">用一句话解释什么是 RESTful API</button>
+    <button onclick="useSuggest(this)">写一个 Python 快速排序</button>
+    <button onclick="useSuggest(this)">把这段话润色得更专业</button>
+  </div>
+</div>`;
+
+let chatHistory = [];     // 多轮上下文 [{role, content}]
+let chatAbort = null;     // 当前请求的 AbortController
+let chatBusy = false;
+
+function clearChat() {
+  if (chatBusy && chatAbort) chatAbort.abort();
+  chatHistory = [];
+  document.getElementById('chatMessages').innerHTML = CHAT_EMPTY_HTML;
+  updateCtx();
+}
+
+function updateCtx() {
+  const rounds = chatHistory.filter(m => m.role === 'user').length;
+  const el = document.getElementById('ctxRounds');
+  if (el) el.textContent = rounds;
+}
+
+function useSuggest(btn) {
+  const input = document.getElementById('chatInput');
+  input.value = btn.textContent.trim();
+  input.style.height = 'auto'; input.style.height = Math.min(input.scrollHeight, 160) + 'px';
+  input.focus();
+}
+
+const ICON_SEND = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>';
+const ICON_STOP = '<svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
+
+function setChatBusy(b) {
+  chatBusy = b;
+  const btn = document.getElementById('sendBtn');
+  if (!btn) return;
+  btn.classList.toggle('stopping', b);
+  btn.innerHTML = b ? ICON_STOP : ICON_SEND;
+  btn.title = b ? '停止生成' : '发送';
+}
+
+// 发送按钮：忙时点击=停止，空闲时=发送
+function onSendBtn() {
+  if (chatBusy) { if (chatAbort) chatAbort.abort(); return; }
+  sendChat();
+}
+
+function appendMsg(role, content) {
+  const box = document.getElementById('chatMessages');
+  const empty = box.querySelector('.chat-empty'); if (empty) empty.remove();
+  let inner = box.querySelector('.chat-inner');
+  if (!inner) { inner = document.createElement('div'); inner.className = 'chat-inner'; box.appendChild(inner); }
+  const div = document.createElement('div');
+  if (role === 'user') {
+    div.className = 'msg msg-user';
+    div.innerHTML = `<div class="msg-bubble"></div>`;
+    div.querySelector('.msg-bubble').textContent = content || '';
+  } else {
+    div.className = 'msg msg-ai';
+    div.innerHTML = `<div class="msg-avatar">D</div><div class="msg-body"><div class="msg-content"></div><div class="msg-meta" style="display:none;"></div><div class="msg-actions"></div></div>`;
+    if (content) div.querySelector('.msg-content').textContent = content;
+  }
+  inner.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+  return div.querySelector('.msg-content') || div.querySelector('.msg-bubble');
+}
+
+async function sendChat() {
+  if (chatBusy) return;
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = ''; input.style.height = 'auto';
+  chatHistory.push({ role: 'user', content: text });
+  appendMsg('user', text);
+  updateCtx();
+  await runCompletion();
+}
+
+// 重新生成：丢弃最后一条 assistant，用相同上下文重发
+function regenerate() {
+  if (chatBusy) return;
+  if (chatHistory.length && chatHistory[chatHistory.length - 1].role === 'assistant') chatHistory.pop();
+  const inner = document.querySelector('#chatMessages .chat-inner');
+  const ais = inner ? inner.querySelectorAll('.msg-ai') : [];
+  if (ais.length) ais[ais.length - 1].remove();
+  updateCtx();
+  runCompletion();
+}
+
+async function runCompletion() {
+  const stream = document.getElementById('chatStream').checked;
+  const model = document.getElementById('chatModel').value;
+  const sysEl = document.getElementById('chatSystem');
+  const system = (sysEl && sysEl.value || '').trim();
+  const messages = system ? [{ role:'system', content: system }, ...chatHistory] : chatHistory;
+  const contentEl = appendMsg('ai', '');
+  const msgDiv = contentEl.closest('.msg');
+  const cursor = document.createElement('span'); cursor.className = 'msg-cursor'; contentEl.appendChild(cursor);
+  let acc = '';
+  const t0 = performance.now();
+  chatAbort = new AbortController();
+  setChatBusy(true);
+  let aborted = false;
+
+  try {
+    const res = await fetch(API + '/v1/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type':'application/json', 'X-WebUI-Token': TOKEN },
+      body: JSON.stringify({ model, messages, stream }),
+      signal: chatAbort.signal,
+    });
+    if (!res.ok) { const t = await res.text(); throw new Error(t.slice(0,200)); }
+    if (stream && res.body) {
+      const reader = res.body.getReader(); const dec = new TextDecoder();
+      let buf = '';
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buf += dec.decode(value, { stream:true });
+        const lines = buf.split('\n'); buf = lines.pop();
+        for (const line of lines) {
+          if (!line.startsWith('data: ')) continue;
+          const payload = line.slice(6).trim();
+          if (payload === '[DONE]') continue;
+          try {
+            const j = JSON.parse(payload);
+            const delta = j.choices && j.choices[0] && j.choices[0].delta;
+            if (delta && delta.content) { acc += delta.content; }
+          } catch {}
+        }
+        renderContent(contentEl, acc, true);
+      }
+    } else {
+      const j = await res.json();
+      acc = (j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || '';
+    }
+  } catch(e) {
+    if (e.name === 'AbortError') { aborted = true; }
+    else {
+      if (cursor.parentNode) cursor.remove();
+      contentEl.innerHTML = '<span class="msg-error">[错误] ' + esc(e.message||e) + '</span>';
+      toast('请求失败', 'error');
+      setChatBusy(false); chatAbort = null;
+      return;
+    }
+  }
+
+  if (cursor.parentNode) cursor.remove();
+  setChatBusy(false); chatAbort = null;
+
+  const isErr = acc.startsWith('[Proxy Error]');
+  if (acc && !isErr) {
+    chatHistory.push({ role: 'assistant', content: acc });   // 纳入上下文
+    updateCtx();
+    renderContent(contentEl, acc, false);
+    finishMsg(msgDiv, acc, model, ((performance.now()-t0)/1000).toFixed(1), aborted);
+  } else if (acc && isErr) {
+    renderContent(contentEl, acc, false);
+    msgDiv.querySelector('.msg-content').classList.add('msg-error');
+  } else {
+    contentEl.innerHTML = '<span class="msg-error">' + (aborted ? '(已停止，无输出)' : '(空回复)') + '</span>';
+  }
+}
+
+// 填充元信息 + 复制/重新生成按钮
+function finishMsg(msgDiv, raw, model, secs, aborted) {
+  if (!msgDiv) return;
+  msgDiv._raw = raw;
+  const meta = msgDiv.querySelector('.msg-meta');
+  if (meta) {
+    meta.style.display = '';
+    meta.textContent = `${model} · ${secs}s · ${raw.length} 字${aborted ? ' · 已停止' : ''}`;
+  }
+  const acts = msgDiv.querySelector('.msg-actions');
+  if (acts) {
+    acts.innerHTML =
+      `<button class="msg-act-btn" onclick="copyMsg(this)" title="复制回复"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>复制</button>` +
+      `<button class="msg-act-btn" onclick="regenerate()" title="用相同上下文重新生成"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>重新生成</button>`;
+  }
+}
+
+function copyMsg(btn) {
+  const msgDiv = btn.closest('.msg');
+  const txt = (msgDiv && msgDiv._raw) || (msgDiv && msgDiv.querySelector('.msg-content').innerText) || '';
+  navigator.clipboard.writeText(txt).then(() => toast('已复制到剪贴板', 'success'))
+    .catch(() => toast('复制失败', 'error'));
+}
+
+function renderContent(el, text, streaming) {
+  el.innerHTML = renderMarkdown(text);
+  if (streaming) {
+    const c = document.createElement('span'); c.className='msg-cursor'; el.appendChild(c);
+    const box = document.getElementById('chatMessages'); box.scrollTop = box.scrollHeight;
+  }
+}
+
+/* 轻量 Markdown → 安全 HTML（先抽离代码块、整体转义，再解析块/行内，杜绝 XSS） */
+function mdInline(s) {
+  // 链接 [text](url)，仅放行 http/https/mailto/相对路径
+  s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, t, u) => {
+    if (!/^(https?:|mailto:|\/)/i.test(u)) u = '#';
+    return '<a href="' + u + '" target="_blank" rel="noopener noreferrer">' + t + '</a>';
+  });
+  s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  s = s.replace(/__([^_]+)__/g, '<strong>$1</strong>');
+  s = s.replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>');
+  return s;
+}
+function renderMarkdown(src) {
+  if (!src) return '';
+  const codeBlocks = [];
+  let text = src.replace(/```(\w*)\r?\n?([\s\S]*?)```/g, (m, lang, code) => {
+    codeBlocks.push(code.replace(/\n$/, ''));
+    return '@@CB' + (codeBlocks.length - 1) + '@@';
+  });
+  text = esc(text);
+  const inline = [];
+  text = text.replace(/`([^`\n]+)`/g, (m, c) => { inline.push(c); return '@@IC' + (inline.length - 1) + '@@'; });
+
+  const lines = text.split('\n');
+  const html = [];
+  let para = [];
+  const flush = () => { if (para.length) { html.push('<p>' + mdInline(para.join('<br>')) + '</p>'); para = []; } };
+  let i = 0;
+  while (i < lines.length) {
+    const t = lines[i].trim();
+    let cb;
+    if ((cb = t.match(/^@@CB(\d+)@@$/))) { flush(); html.push('<pre class="md-pre"><code>' + esc(codeBlocks[+cb[1]]) + '</code></pre>'); i++; continue; }
+    if (t === '') { flush(); i++; continue; }
+    let h;
+    if ((h = t.match(/^(#{1,6})\s+(.*)$/))) { flush(); const n = h[1].length; html.push('<h' + n + ' class="md-h">' + mdInline(h[2]) + '</h' + n + '>'); i++; continue; }
+    if (/^(-{3,}|\*{3,}|_{3,})$/.test(t)) { flush(); html.push('<hr class="md-hr">'); i++; continue; }
+    if (/^&gt;\s?/.test(t)) { flush(); const q = []; while (i < lines.length && /^&gt;\s?/.test(lines[i].trim())) { q.push(lines[i].trim().replace(/^&gt;\s?/, '')); i++; } html.push('<blockquote class="md-q">' + mdInline(q.join('<br>')) + '</blockquote>'); continue; }
+    if (/^[-*+]\s+/.test(t)) { flush(); const items = []; while (i < lines.length && /^[-*+]\s+/.test(lines[i].trim())) { items.push('<li>' + mdInline(lines[i].trim().replace(/^[-*+]\s+/, '')) + '</li>'); i++; } html.push('<ul class="md-ul">' + items.join('') + '</ul>'); continue; }
+    if (/^\d+\.\s+/.test(t)) { flush(); const items = []; while (i < lines.length && /^\d+\.\s+/.test(lines[i].trim())) { items.push('<li>' + mdInline(lines[i].trim().replace(/^\d+\.\s+/, '')) + '</li>'); i++; } html.push('<ol class="md-ol">' + items.join('') + '</ol>'); continue; }
+    para.push(lines[i]); i++;
+  }
+  flush();
+  let out = html.join('');
+  out = out.replace(/@@IC(\d+)@@/g, (m, n) => '<code>' + inline[+n] + '</code>');
+  return out;
+}
+
+/* auto-resize textarea */
+document.addEventListener('input', e => {
+  if (e.target.id==='chatInput') {
+    e.target.style.height='auto'; e.target.style.height = Math.min(e.target.scrollHeight, 140)+'px';
+  }
+});
+document.addEventListener('keydown', e => {
+  if (e.target.id==='chatInput' && e.key==='Enter' && !e.shiftKey) { e.preventDefault(); if (!chatBusy) sendChat(); }
+  if (e.key==='Enter' && document.getElementById('loginView').classList.contains('hidden')===false && e.target.id==='loginToken') { doLogin(); }
+});
+
+/* ---------- API Keys ---------- */
+async function refreshApiKeys() {
+  try {
+    const r = await fetchJson('/v1/api-keys');
+    renderApiKeys(r.keys||[]);
+    fillApiExample();
+  } catch(e){ toast('加载失败: '+(e.message||e),'error'); }
+}
+function fillApiExample() {
+  const origin = location.origin;
+  const base = document.getElementById('exBase'); if (base) base.textContent = origin + '/v1';
+  document.querySelectorAll('[data-host]').forEach(el => el.textContent = origin);
+  const m = (typeof models !== 'undefined' && models && models.length) ? models[0] : 'gpt_5_5';
+  document.querySelectorAll('[data-model]').forEach(el => el.textContent = m);
+}
+function switchEp(btn, paneId) {
+  document.querySelectorAll('.ep-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.ep-pane').forEach(p => p.style.display = 'none');
+  document.getElementById(paneId).style.display = '';
+}
+function copyCode(btn) {
+  const block = btn.parentElement.cloneNode(true);
+  const b = block.querySelector('.copy-btn'); if (b) b.remove();
+  copyToClipboard(block.innerText.trim());
+  btn.textContent = '已复制';
+  setTimeout(() => btn.textContent = '复制', 1500);
+}
+function renderApiKeys(keys) {
+  const box = document.getElementById('apiKeysTable');
+  if (!keys.length) {
+    box.innerHTML = `<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg><div>还没有密钥，点击右上角「生成密钥」</div></div>`;
+    return;
+  }
+  box.innerHTML = `<div class="acc-grid">${keys.map(k=>`
+    <div class="acc-card${k.enabled?'':' is-down'}">
+      <div class="acc-card-top">
+        <div>
+          <div class="name">${esc(k.name)}</div>
+          <div class="acc-meta" style="margin-top:4px;"><span class="auth">${esc(k.prefix)}…</span></div>
+        </div>
+        ${!k.enabled?'<span class="badge badge-disabled"><span class="badge-dot"></span>已吊销</span>'
+          :k.expired?'<span class="badge badge-disabled"><span class="badge-dot"></span>已过期</span>'
+          :k.quota_exceeded?'<span class="badge badge-disabled"><span class="badge-dot"></span>已满额</span>'
+          :'<span class="badge badge-active"><span class="badge-dot"></span>启用</span>'}
+      </div>
+      <div class="acc-meta">
+        <span>${k.quota>0
+          ?`已用 <b style="color:${k.quota_exceeded?'var(--danger,#e5484d)':'var(--text)'};">${k.request_count||0}</b> / ${k.quota} 次`
+          :`调用 <b style="color:var(--text);">${k.request_count||0}</b> 次`}</span>
+        <span>最近 ${fmtRel(k.last_used_at)}</span>
+        <span>创建 ${fmtTs(k.created_at)}</span>
+        ${k.expires_at?`<span style="${k.expired?'color:var(--danger,#e5484d);':''}">${k.expired?'已于':'到期'} ${fmtTs(k.expires_at)}</span>`:''}
+      </div>
+      <div class="acc-card-foot">
+        <div class="iact-group">
+          ${k.enabled && k.has_full_key?`
+          <button class="iact" data-tip="复制密钥" onclick="copyKey('${k.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+          <button class="iact" data-tip="导入 cc-switch 配置" onclick="openCcImport('${k.id}','${esc(k.name)}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></button>`:''}
+        </div>
+        <div class="iact-group">
+          ${k.enabled?`<button class="iact" data-tip="吊销(禁用，保留记录)" onclick="revokeApiKey('${k.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg></button>`:''}
+          <button class="iact danger" data-tip="彻底删除" onclick="deleteApiKey('${k.id}','${esc(k.name)}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
+        </div>
+      </div>
+    </div>`).join('')}</div>`;
+}
+async function copyKey(id) {
+  try {
+    const r = await fetchJson('/v1/api-keys/'+id+'/reveal');
+    copyToClipboard(r.key);
+    toast('已复制完整密钥','success');
+  } catch(e){ toast('无法获取: '+(e.message||e),'error'); }
+}
+async function openCcImport(id, name) {
+  let key;
+  try { key = (await fetchJson('/v1/api-keys/'+id+'/reveal')).key; }
+  catch(e){ toast('无法获取密钥: '+(e.message||e),'error'); return; }
+  window._newKey = key;
+  const opts = (typeof models!=='undefined' && models && models.length ? models : ['gpt_5_5'])
+    .map(m=>`<option value="${esc(m)}">${esc(m)}</option>`).join('');
+  document.getElementById('modalRoot').innerHTML = `<div class="modal-overlay" onclick="this.remove();event.stopPropagation();">
+    <div class="modal" onclick="event.stopPropagation()" style="max-width:560px;">
+      <div class="modal-head"><h3>导入 cc-switch · ${esc(name)}</h3></div>
+      <div class="modal-body">
+        <div style="display:flex;gap:8px;margin-bottom:10px;">
+          <select id="ccTool" class="select" style="flex:1;" onchange="renderCcConfig()">
+            <option value="claude">Claude Code</option><option value="codex">Codex</option><option value="opencode">OpenCode</option>
+          </select>
+          <select id="ccModel" class="select" style="flex:1;" onchange="renderCcConfig()">${opts}</select>
+        </div>
+        <div class="code-block" style="font-size:11.5px;"><button class="copy-btn" onclick="copyCode(this)">复制</button><span id="ccConfig"></span></div>
+        <div id="ccHint" style="font-size:11px;color:var(--text-faint);margin-top:6px;"></div>
+        <button id="ccDeepBtn" class="btn btn-primary" style="margin-top:10px;width:100%;justify-content:center;" onclick="ccImportNow()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          一键导入本地 cc-switch
+        </button>
+        <div style="font-size:10.5px;color:var(--text-faint);margin-top:5px;text-align:center;">需已安装 cc-switch 桌面版；点击后浏览器会询问是否打开</div>
+      </div>
+      <div class="modal-foot"><button class="btn btn-primary" onclick="document.getElementById('modalRoot').innerHTML='';">关闭</button></div>
+    </div></div>`;
+  renderCcConfig();
+}
+function openGenApiKey() {
+  document.getElementById('modalRoot').innerHTML = `<div class="modal-overlay" onclick="this.remove();event.stopPropagation();">
+    <div class="modal" onclick="event.stopPropagation()" style="max-width:460px;">
+      <div class="modal-head"><h3>生成 API 密钥</h3></div>
+      <div class="modal-body">
+        <label style="display:block;font-size:12px;color:var(--text-muted);margin-bottom:4px;">名称</label>
+        <input id="gk_name" class="input" placeholder="如：我的ChatBox、OpenWebUI接入" style="margin-bottom:14px;">
+        <label style="display:block;font-size:12px;color:var(--text-muted);margin-bottom:4px;">请求配额（总调用次数上限，0 = 不限）</label>
+        <input id="gk_quota" type="number" min="0" class="input" value="0" style="margin-bottom:14px;">
+        <label style="display:block;font-size:12px;color:var(--text-muted);margin-bottom:4px;">有效期</label>
+        <select id="gk_expiry" class="select">
+          <option value="0">永不过期</option>
+          <option value="7">7 天</option>
+          <option value="30">30 天</option>
+          <option value="90">90 天</option>
+          <option value="365">365 天</option>
+        </select>
+      </div>
+      <div class="modal-foot" style="display:flex;gap:8px;justify-content:flex-end;">
+        <button class="btn" onclick="document.getElementById('modalRoot').innerHTML='';">取消</button>
+        <button class="btn btn-primary" onclick="genApiKey()">生成</button>
+      </div>
+    </div></div>`;
+  setTimeout(()=>{ const el=document.getElementById('gk_name'); if(el) el.focus(); }, 50);
+}
+async function genApiKey() {
+  const nameEl = document.getElementById('gk_name');
+  const name = nameEl ? nameEl.value.trim() : '';
+  if (!name) { toast('请填写名称','error'); if(nameEl) nameEl.focus(); return; }
+  const quota = Math.max(0, parseInt(document.getElementById('gk_quota').value || '0', 10) || 0);
+  const expDays = parseInt(document.getElementById('gk_expiry').value || '0', 10) || 0;
+  const payload = { name, quota };
+  if (expDays > 0) payload.expires_in_days = expDays;
+  try {
+    const r = await fetchJson('/v1/api-keys', { method:'POST', body: JSON.stringify(payload) });
+    const key = r.key;
+    copyToClipboard(key);
+    window._newKey = key;
+    const opts = (typeof models!=='undefined' && models && models.length ? models : ['gpt_5_5'])
+      .map(m=>`<option value="${esc(m)}">${esc(m)}</option>`).join('');
+    const msg = document.getElementById('modalRoot');
+    msg.innerHTML = `<div class="modal-overlay" onclick="this.remove();event.stopPropagation();">
+      <div class="modal" onclick="event.stopPropagation()" style="max-width:560px;">
+        <div class="modal-head"><h3>密钥已生成</h3></div>
+        <div class="modal-body">
+          <div style="font-size:13px;color:var(--text-muted);margin-bottom:8px;">已自动复制，请妥善保存，关闭后无法再次查看完整密钥。</div>
+          <div style="display:flex;gap:8px;align-items:stretch;">
+            <div style="flex:1;background:var(--surface-3);border-radius:var(--radius-sm);padding:11px 13px;font-family:var(--mono);font-size:12.5px;word-break:break-all;user-select:all;">${esc(key)}</div>
+            <button class="iact" data-tip="复制密钥" style="width:40px;flex-shrink:0;" onclick="copyToClipboard('${esc(key)}');toast('已复制密钥','success')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+          </div>
+
+          <div style="margin-top:18px;border-top:1px solid var(--border);padding-top:14px;">
+            <div style="font-weight:600;font-size:13px;margin-bottom:8px;">导入到 cc-switch</div>
+            <div style="display:flex;gap:8px;margin-bottom:10px;">
+              <select id="ccTool" class="select" style="flex:1;" onchange="renderCcConfig()">
+                <option value="claude">Claude Code</option>
+                <option value="codex">Codex</option>
+                <option value="opencode">OpenCode</option>
+              </select>
+              <select id="ccModel" class="select" style="flex:1;" onchange="renderCcConfig()">${opts}</select>
+            </div>
+            <div class="code-block" style="font-size:11.5px;"><button class="copy-btn" onclick="copyCode(this)">复制</button><span id="ccConfig"></span></div>
+            <div id="ccHint" style="font-size:11px;color:var(--text-faint);margin-top:6px;"></div>
+            <button id="ccDeepBtn" class="btn btn-primary" style="margin-top:10px;width:100%;justify-content:center;" onclick="ccImportNow()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              一键导入本地 cc-switch
+            </button>
+            <div style="font-size:10.5px;color:var(--text-faint);margin-top:5px;text-align:center;">需已安装 cc-switch 桌面版；点击后浏览器会询问是否打开</div>
+          </div>
+        </div>
+        <div class="modal-foot"><button class="btn btn-primary" onclick="document.getElementById('modalRoot').innerHTML='';refreshApiKeys();">我已保存</button></div>
+      </div></div>`;
+    renderCcConfig();
+    refreshApiKeys();
+  } catch(e){ toast('生成失败: '+(e.message||e),'error'); }
+}
+function renderCcConfig() {
+  const tool = document.getElementById('ccTool').value;
+  const model = document.getElementById('ccModel').value;
+  const key = window._newKey || 'sk-xxxx';
+  const origin = location.origin;
+  const box = document.getElementById('ccConfig');
+  const hintEl = document.getElementById('ccHint');
+  let cfg, hint;
+  if (tool === 'claude') {
+    // Claude Code: ANTHROPIC_BASE_URL 指向 /v1 上层(SDK 自动拼 /v1/messages)，AUTH_TOKEN 走我们的 /v1/messages
+    cfg = JSON.stringify({ env: {
+      ANTHROPIC_BASE_URL: origin,
+      ANTHROPIC_AUTH_TOKEN: key,
+      ANTHROPIC_MODEL: model,
+      ANTHROPIC_SMALL_FAST_MODEL: model
+    }}, null, 2);
+    hint = '走 /v1/messages（Anthropic 格式）。粘贴到 cc-switch 新增 Claude 供应商的 JSON 编辑器。';
+  } else if (tool === 'codex') {
+    // Codex: config.toml + auth.json，wire_api=responses(我们已支持 /v1/responses)
+    cfg = `# ~/.codex/config.toml\nmodel_provider = "gitlab-duo"\nmodel = "${model}"\n\n[model_providers.gitlab-duo]\nname = "GitLab Duo"\nbase_url = "${origin}/v1"\nwire_api = "responses"\nrequires_openai_auth = true\n\n# ~/.codex/auth.json\n# { "OPENAI_API_KEY": "${key}" }`;
+    hint = '走 /v1/responses（Responses 格式，Codex 原生）。base_url 末尾带 /v1。';
+  } else {
+    // OpenCode: OpenAI 兼容 provider
+    cfg = JSON.stringify({ provider: { "gitlab-duo": {
+      npm: "@ai-sdk/openai-compatible",
+      name: "GitLab Duo",
+      options: { baseURL: origin + "/v1", apiKey: key },
+      models: { [model]: { name: model } }
+    }}}, null, 2);
+    hint = '走 /v1/chat/completions（OpenAI 格式）。粘贴到 opencode.json 的 provider 段。';
+  }
+  box.textContent = cfg;
+  hintEl.textContent = hint;
+
+  // 生成 ccswitch:// deep link（一键导入本地软件）
+  // 各 app 的 endpoint 用对应端点格式: claude→origin(SDK拼/v1/messages), codex/opencode→origin/v1
+  const endpoint = (tool === 'claude') ? origin : (origin + '/v1');
+  const params = new URLSearchParams();
+  params.set('resource', 'provider');
+  params.set('app', tool);
+  params.set('name', 'GitLab Duo');
+  params.set('endpoint', endpoint);
+  params.set('apiKey', key);
+  params.set('model', model);
+  const deepLink = 'ccswitch://v1/import?' + params.toString();
+  const btn = document.getElementById('ccDeepBtn');
+  if (btn) btn.dataset.link = deepLink;
+}
+function ccImportNow() {
+  const btn = document.getElementById('ccDeepBtn');
+  const link = btn && btn.dataset.link;
+  if (!link) return;
+  // 唤起本地 cc-switch（需已安装并注册 ccswitch:// 协议）
+  location.href = link;
+  toast('正在唤起本地 cc-switch…若无反应请确认已安装', 'info');
+}
+
+async function revokeApiKey(id) {
+  if (!confirm('确定要吊销此密钥？吊销后无法恢复，所有使用此密钥的客户端将立即失效。')) return;
+  try { await fetchJson('/v1/api-keys/'+id, {method:'DELETE'}); toast('已吊销','success'); refreshApiKeys(); }
+  catch(e){ toast('吊销失败: '+(e.message||e),'error'); }
+}
+async function deleteApiKey(id, name) {
+  if (!confirm('确定彻底删除密钥「'+name+'」？记录将从列表移除，不可恢复。')) return;
+  try { await fetchJson('/v1/api-keys/'+id+'/remove', {method:'DELETE'}); toast('已删除','success'); refreshApiKeys(); }
+  catch(e){ toast('删除失败: '+(e.message||e),'error'); }
+}
+
+/* boot */
+if (TOKEN) {
+  fetchJson('/v1/accounts/pool/summary').then(()=>enterApp()).catch(()=>{});
+}
+</script>
+</body>
+</html>
